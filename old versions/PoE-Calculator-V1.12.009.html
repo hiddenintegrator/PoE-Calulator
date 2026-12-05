@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cisco Room Devices – PoE Power Calculator</title>
+<style>
+  :root{
+    --navy:#0b2a4a; --blue:#049fd9; --blue-d:#0377a8; --bg:#f3f6fa; --card:#fff; --line:#dbe3ec;
+    --txt:#1b2b3c; --mut:#64748b; --ok:#1a9d55; --okbg:#e6f6ed; --warn:#c77700; --warnbg:#fff4e0;
+    --err:#c62828; --errbg:#fdeaea; --r:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45}
+  header{background:linear-gradient(135deg,var(--navy),#12507e);color:#fff;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+  .theme-seg{display:inline-flex;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden;flex:none}
+  .theme-seg button{border:0;background:transparent;color:#fff;padding:7px 16px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;opacity:.78;white-space:nowrap}
+  .theme-seg button:hover{opacity:1;background:rgba(255,255,255,.14)}
+  .theme-seg button.a{background:#fff;color:#0b2a4a;opacity:1}
+  header h1{margin:0;font-size:1.5rem;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+  .ver{font-size:.78rem;font-weight:600;letter-spacing:.02em;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);white-space:nowrap}
+  header p{margin:4px 0 0;opacity:.8;font-size:.92rem}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 60px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:22px;align-items:start}
+  @media(max-width:980px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,40,70,.04)}
+  .step-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.1rem}
+  .num{background:var(--blue);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:.9rem;flex:none}
+  .num.off{background:#b6c2cf}
+  #devHead{cursor:pointer;user-select:none}
+  .fold{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:8px;padding:4px 11px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .fold:hover{border-color:var(--blue);color:var(--blue-d)}
+  .chosen{display:none;font-size:.82rem;font-weight:600;color:var(--blue-d);background:#eaf7fd;border:1px solid #bfe6f6;border-radius:999px;padding:2px 11px;margin-left:4px}
+  #devCard.folded .chosen:not(:empty){display:inline-block}
+  #devCard.folded #devBody{display:none}
+  #devCard.folded .step-h{margin-bottom:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .dev{border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;transition:.12s}
+  .dev:hover{border-color:var(--blue)}
+  .dev.sel{border-color:var(--blue);background:#eaf7fd;box-shadow:0 0 0 3px rgba(4,159,217,.15)}
+  /* step 1: every sub-section in its own light-blue bubble */
+  .bubble{background:#e3f3fb;border:1px solid #bfe1f2;border-radius:14px;padding:4px 14px 14px;margin-bottom:12px}
+  .bubble .grp{margin:10px 0 8px;color:var(--blue-d)}
+  .nameinp{display:block;width:100%;max-width:460px;font:inherit;font-size:.92rem;padding:8px 11px;border:1px solid #cfe6f3;border-radius:8px;background:#fff;color:var(--txt)}
+  .nameinp:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  .bubble .dev{border-color:#cfe6f3}
+  .bubble .dev:hover{border-color:var(--blue)}
+  .bubble .dev.sel{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(4,159,217,.35)}
+  .dev b{display:block;font-size:.98rem}
+  .dev span{display:block;font-size:.78rem;color:var(--mut);margin-top:3px}
+  .tag{display:inline-block;font-size:.7rem;padding:1px 7px;border-radius:99px;background:#e8eef5;color:#35506b;margin-right:4px;margin-top:5px}
+  .tag.green{background:var(--okbg);color:var(--ok)} .tag.amber{background:var(--warnbg);color:var(--warn)} .tag.grey{background:#eceff3;color:#6b7785}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .fact{background:#f1f6fb;border-radius:8px;padding:8px 12px;font-size:.8rem}
+  .fact b{display:block;font-size:1.05rem;color:var(--navy)}
+  .hint{font-size:.82rem;color:var(--mut);margin:8px 0 0}
+  .grp{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 0 6px;font-weight:600}
+  .acc{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;align-items:center}
+  .acc.on{border-color:var(--blue);background:#f6fbfe}
+  .acc h4{margin:0;font-size:.95rem}
+  .dragbox{width:42px;height:42px;border:1.5px dashed #7fb9d6;background:#eef8fd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;line-height:1;cursor:grab;user-select:none;transition:.12s}
+  .dragbox:hover{background:#d9f0fb;border-color:var(--blue);border-style:solid}
+  .dragbox::before{content:'';display:block;width:26px;height:32px;background:url(data:image/png;base64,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) center/contain no-repeat;pointer-events:none}
+  .dragbox:active{cursor:grabbing}
+  .dragbox.sel{background:#fff6cf;border-color:#e0a800;border-style:solid;box-shadow:0 0 0 2px #f3d36a}
+  .acc .sub{font-size:.78rem;color:var(--mut)}
+  .stepper{display:flex;align-items:center;gap:0}
+  .stepper button{width:32px;height:32px;border:1px solid var(--line);background:#fff;font-size:1.1rem;cursor:pointer;color:var(--navy)}
+  .stepper button:first-child{border-radius:8px 0 0 8px} .stepper button:last-child{border-radius:0 8px 8px 0}
+  .stepper button:hover:not(:disabled){background:#eaf7fd} .stepper button:disabled{opacity:.35;cursor:default}
+  .stepper .q{width:38px;height:32px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+  .seg button{border:0;background:#fff;padding:3px 10px;font-size:.76rem;cursor:pointer;color:var(--mut)}
+  .seg button.a{background:var(--blue);color:#fff}
+  .opt{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:.85rem}
+  select{font:inherit;font-size:.85rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .side{position:sticky;top:14px}
+  @media(max-width:980px){.side{position:static}}
+  .verdict{border-radius:10px;padding:13px 15px;font-weight:600;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+  .verdict small{display:block;font-weight:400;margin-top:2px}
+  .verdict.ok{background:var(--okbg);color:#0f6a39} .verdict.warn{background:var(--warnbg);color:#8a5200} .verdict.err{background:var(--errbg);color:#962020}
+  .verdict .ic{font-size:1.3rem;line-height:1}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .kpi{background:#f1f6fb;border-radius:9px;padding:9px 12px}
+  .kpi span{font-size:.74rem;color:var(--mut)} .kpi b{display:block;font-size:1.25rem;color:var(--navy)}
+  .bar{margin:10px 0}
+  .bar .lbl{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px}
+  .bar .track{height:12px;background:#e6edf4;border-radius:7px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:7px;background:var(--ok);transition:width .25s}
+  .bar .fill.w{background:#e29a1d} .bar .fill.e{background:var(--err)}
+  .ports{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px}
+  .port{border:1.5px dashed #c4cfdb;border-radius:8px;padding:6px 8px;font-size:.74rem;min-height:52px;background:#fff}
+  .port .pl{color:var(--mut);font-size:.68rem;display:block}
+  .port.f{border-style:solid;border-color:var(--blue);background:#eaf7fd}
+  .port.up{border-style:solid;border-color:var(--warn);background:var(--warnbg)}
+  .port.np.f{border-color:#8a96a3;background:#eef1f4}
+  .port b{display:block;font-size:.76rem}
+  table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px}
+  th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+  th{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  .note{font-size:.8rem;padding:8px 11px;border-radius:8px;margin-top:8px}
+  .note.w{background:var(--warnbg);color:#7a4900} .note.e{background:var(--errbg);color:#8d1d1d} .note.i{background:#eaf4fb;color:#1d4d70}
+  h3{margin:16px 0 4px;font-size:.95rem}
+  details summary{cursor:pointer;font-weight:600}
+  details ul{margin:8px 0 0 18px;padding:0;font-size:.82rem} details li{margin:3px 0}
+  footer{max-width:1280px;margin:0 auto;padding:0 20px 40px;font-size:.78rem;color:var(--mut)}
+  .empty{color:var(--mut);font-size:.9rem;padding:8px 0}
+  .chip{background:#fff;border:1px solid var(--blue);border-radius:7px;padding:4px 7px;margin-top:3px;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .chip b{font-size:.74rem;line-height:1.2;display:block} .chip span{font-size:.7rem;color:var(--mut);display:block}
+  .chip:active{cursor:grabbing} .chip.drag{opacity:.35} .chip.sel{background:#fff6cf;border-color:#e0a800;box-shadow:0 0 0 2px #f3d36a}
+  .chip.up{border-color:var(--warn)}
+  .lchip{background:#fff4e0;border:1px solid var(--warn);border-radius:7px;padding:4px 7px;margin-top:3px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .lchip b{font-size:.74rem;line-height:1.2;display:block} .lchip span{font-size:.7rem;color:var(--mut);display:block}
+  .port.over,.tray.over,.addsw.over{outline:3px solid var(--blue);outline-offset:1px;background:#d9f1fb}
+  .port.bad{border-color:var(--err);background:var(--errbg)} .port .badtxt{display:block;color:var(--err);font-size:.66rem;margin-top:3px}
+  .tray{margin-top:12px;border:1.5px dashed #c4cfdb;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;min-height:46px;background:#fafcfe}
+  .tray.has{border-color:var(--err);background:var(--errbg)} .tray .pl{width:100%;color:var(--mut);font-size:.68rem}
+  .addsw{margin-top:10px;border:1.5px dashed var(--warn);color:#8a5200;background:var(--warnbg);border-radius:10px;padding:10px;font-size:.8rem;text-align:center}
+  .dndhead{display:flex;justify-content:space-between;align-items:center;margin-top:6px} .dndhead h3{margin:12px 0 4px}
+  .rhead{flex-wrap:wrap;row-gap:2px}
+  .rhead h3{cursor:pointer;user-select:none;white-space:nowrap}
+  .rhead .hbtns{display:flex;gap:8px;align-items:center;margin-left:auto}
+  .rhead .hbtns .fold{margin-left:0;padding:3px 10px}
+  .rhead .fsum{display:none;font-size:.76rem;color:var(--blue-d);background:#eaf7fd;border:1px solid #bfe6f6;border-radius:999px;padding:1px 10px;margin:8px 0 0 10px;white-space:nowrap}
+  .rsec.folded .fsum{display:inline-block}
+  .rsec.folded .rsec-body{display:none}
+  .rsec{margin:12px 0;padding:4px 14px 12px;background:#f1f3f5;border:1px solid #c9d0d6;border-radius:12px}
+  .rsec .dndhead{margin-top:0} .rsec .dndhead h3{margin:8px 0 6px}
+  .rsec.folded{padding-bottom:4px}
+  .reset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:.76rem;cursor:pointer;color:var(--navy)} .reset:hover{background:#eaf7fd}
+  .port.ext,.port.f.ext,.port.np.f.ext{background:#d6f3df;border-color:#1a9d55}
+  .chip.ext{border-color:#1a9d55}
+  .legend{display:inline-flex;align-items:center;gap:5px;margin-left:6px;white-space:nowrap} .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:#d6f3df;border:1.5px solid #1a9d55}
+  .addbtn{margin-top:12px;display:block}
+  .port.over{background:#d9f1fb !important}
+  .acc.cust{grid-template-columns:auto 1fr auto}
+  .custf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.82rem}
+  .custf input[type=text]{flex:1 1 100%;font:inherit;font-size:.85rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+  .custf input[type=number]{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+  .custf .c-warn{flex:1 1 100%;color:var(--err);min-height:0}
+  .custf .c-warn:empty{display:none}
+  .rmcust{margin-left:8px;border-radius:8px !important;color:var(--err) !important}
+  .swctl{display:flex;flex-wrap:wrap;gap:8px 16px;margin:2px 0 8px;font-size:.8rem;color:var(--mut)}
+  .swctl select{max-width:260px}
+  .port{position:relative}
+  .px{position:absolute;top:2px;right:3px;border:0;background:transparent;color:#8a96a3;cursor:pointer;font-size:.78rem;line-height:1;padding:3px 5px;border-radius:5px}
+  .px:hover{background:#fbdcdc;color:var(--err)}
+  .chip.del{position:relative;padding-right:22px}
+  .cx{position:absolute;top:2px;right:2px;border:0;background:transparent;color:#8a96a3;cursor:pointer;font-size:.78rem;line-height:1;padding:3px 5px;border-radius:5px}
+  .cx:hover{background:#fbdcdc;color:var(--err)}
+  .port.mfree{background:#ece4fb;border-color:#b79be6}
+  .port.mfree .pl{color:#6b4fa3}
+  .printbtn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+  .printbtn:hover:not(:disabled){background:var(--blue-d)} .printbtn:disabled{background:#b6c2cf;cursor:default}
+  #report{display:none}
+  .rp{font-family:"Segoe UI",Arial,sans-serif;color:#1b2b3c;font-size:10.5px;line-height:1.35}
+  .rp h1{font-size:20px;margin:0;color:#0b2a4a} .rp h2{font-size:13px;margin:16px 0 6px;color:#0b2a4a;border-bottom:1.5px solid #049fd9;padding-bottom:2px;break-after:avoid}
+  .rp-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0b2a4a;padding-bottom:6px;margin-bottom:8px}
+  .rp-room{font-size:13px;color:#334155;margin-top:2px} .rp-meta{text-align:right;color:#475569}
+  .rp-v{display:inline-block;padding:4px 12px;border-radius:6px;font-weight:700;font-size:12px;margin:4px 0 8px}
+  .rp-v.ok{background:#e6f6ed;color:#0f6a39} .rp-v.warn{background:#fff4e0;color:#8a5200} .rp-v.err{background:#fdeaea;color:#962020}
+  .rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+  .rp-kpis div{background:#f1f6fb;border-radius:6px;padding:5px 8px} .rp-kpis span{display:block;font-size:8.5px;color:#64748b} .rp-kpis b{font-size:14px;color:#0b2a4a}
+  .rp-opt{color:#475569;margin:2px 0}
+  .rp-t{width:100%;border-collapse:collapse;margin-top:4px;font-size:9.5px}
+  .rp-t th,.rp-t td{border:1px solid #cbd5e1;padding:3px 5px;text-align:left;vertical-align:top}
+  .rp-t th{background:#e8eef5;font-size:8.5px;text-transform:uppercase;letter-spacing:.03em} .rp-t .n{text-align:right;white-space:nowrap}
+  .rp-t tr.tot td{font-weight:700;background:#f1f6fb} .rp-t small{color:#64748b}
+  .rp-t tr{break-inside:avoid}
+  .rp-svg{border:1px solid #cbd5e1;border-radius:6px;padding:6px;break-inside:avoid}
+  .rp-dsc{break-inside:avoid;margin:0 0 2px} .rp-dsc p{margin:1px 0 3px;color:#334155} .rp-dsc p.rp-setup{color:#0b2a4a} .rp-dsc p.rp-src{font-size:8px;color:#64748b;margin:0 0 7px} .rp-tag{font-weight:400;font-size:9px;color:#64748b;margin-left:6px}
+  .rp-idx{border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px 8px;margin:8px 0 10px;break-inside:avoid;background:#fafcfe}
+  .rp-idx-t{font-size:12px;font-weight:700;color:#0b2a4a;margin-bottom:3px} .rp-idx ol{list-style:none;margin:0;padding:0}
+  .rp-idx li{margin:1px 0;font-size:10px} .rp-idx li.l1{font-weight:700;margin-top:4px} .rp-idx li.l2{margin-left:16px;font-weight:400} .rp-idx a{color:#1b2b3c}
+  .rp-h3{font-size:11px;margin:10px 0 3px;color:#0b2a4a;break-after:avoid} .rp-cont{font-size:10px;color:#475569;margin:0 0 4px}
+  .rp-n{border-left:4px solid #94a3b8;background:#f1f5f9;padding:4px 8px;margin:4px 0;break-inside:avoid}
+  .rp-n.err{border-color:#c62828;background:#fdeaea} .rp-n.warn{border-color:#c77700;background:#fff4e0} .rp-n.ok{border-color:#1a9d55;background:#e6f6ed} .rp-n.info{border-color:#049fd9;background:#eaf4fb}
+  .rp-foot{margin-top:12px;color:#64748b;font-size:8.5px}
+  .rp a{color:#0b5ea8;text-decoration:none}
+  .dschk{display:block;margin:10px 0 4px;font-size:.85rem}
+  #dsPanel{font-size:.82rem;margin:4px 0 8px} #dsPanel ul{margin:4px 0 4px 18px;padding:0} #dsPanel li{margin:2px 0} #dsPanel small{color:var(--mut)}
+  #dsPanel a{color:var(--blue-d)}
+  /* ===== dark theme (toggle in the header) ===== */
+  html[data-theme=dark]{color-scheme:dark;--bg:#0f1620;--card:#18222e;--card2:#1f2b39;--line:#2c3b4c;--txt:#e3eaf2;--ink:#e8eef6;--mut:#93a4b8;
+    --blue-d:#5ec8f0;--ok:#3ecf7e;--okbg:#123a26;--warn:#f0a43a;--warnbg:#3d2c0e;--err:#ff6b6b;--errbg:#431a1a;--pale:#12384d;--pale-b:#1f5a78}
+  :where(html[data-theme=dark]) .num.off{background:#3b4b5d}
+  :where(html[data-theme=dark]) .nameinp{background:var(--card2);color:var(--txt);border-color:#27566f}
+  :where(html[data-theme=dark]) .fold,:where(html[data-theme=dark]) .dev,:where(html[data-theme=dark]) .stepper button,:where(html[data-theme=dark]) .seg button,:where(html[data-theme=dark]) select,:where(html[data-theme=dark]) .custf input[type=text],:where(html[data-theme=dark]) .custf input[type=number],:where(html[data-theme=dark]) .reset,:where(html[data-theme=dark]) .chip{background:var(--card2);color:var(--txt)}
+  :where(html[data-theme=dark]) .stepper button,:where(html[data-theme=dark]) .reset{color:var(--ink)}
+  :where(html[data-theme=dark]) .chosen,:where(html[data-theme=dark]) .rhead .fsum{background:var(--pale);border-color:var(--pale-b)}
+  :where(html[data-theme=dark]) .dev.sel{background:var(--pale)}
+  :where(html[data-theme=dark]) .bubble{background:#122f40;border-color:#1f4b63}
+  :where(html[data-theme=dark]) .bubble .dev{border-color:#27566f}
+  :where(html[data-theme=dark]) .bubble .dev.sel{background:#0e4560}
+  :where(html[data-theme=dark]) .tag{background:#2a3a4d;color:#b3cbe3}
+  :where(html[data-theme=dark]) .tag.grey{background:#2a3440;color:#9aa8b8}
+  :where(html[data-theme=dark]) .fact,:where(html[data-theme=dark]) .kpi{background:var(--card2)}
+  :where(html[data-theme=dark]) .fact b,:where(html[data-theme=dark]) .kpi b{color:var(--ink)}
+  :where(html[data-theme=dark]) .acc.on{background:#13303f}
+  :where(html[data-theme=dark]) .dragbox{background:#12384d;border-color:#2b7a9e}
+  :where(html[data-theme=dark]) .dragbox::before{filter:invert(1)}
+  :where(html[data-theme=dark]) .dragbox:hover{background:#17506d}
+  :where(html[data-theme=dark]) .dragbox.sel,:where(html[data-theme=dark]) .chip.sel{background:#4d3f0e;border-color:#e0a800;box-shadow:0 0 0 2px #8a6d10}
+  :where(html[data-theme=dark]) .stepper button:hover:not(:disabled),:where(html[data-theme=dark]) .reset:hover{background:var(--pale)}
+  :where(html[data-theme=dark]) .bar .track{background:#2a3a4c}
+  :where(html[data-theme=dark]) .port{background:var(--card2);border-color:#3b4d62}
+  :where(html[data-theme=dark]) .port.f{background:var(--pale);border-color:var(--blue)}
+  :where(html[data-theme=dark]) .port.np.f{background:#222d3a;border-color:#6b7c90}
+  :where(html[data-theme=dark]) .port.ext,:where(html[data-theme=dark]) .port.f.ext,:where(html[data-theme=dark]) .port.np.f.ext{background:#123f27;border-color:#2ecc71}
+  :where(html[data-theme=dark]) .port.mfree{background:#2a2144;border-color:#7a62b8}
+  :where(html[data-theme=dark]) .port.mfree .pl{color:#b9a3ec}
+  :where(html[data-theme=dark]) .port.over,:where(html[data-theme=dark]) .tray.over,:where(html[data-theme=dark]) .addsw.over{background:#12384d}
+  :where(html[data-theme=dark]) .port.over{background:#12384d !important}
+  :where(html[data-theme=dark]) .lchip{background:var(--warnbg);color:var(--txt)}
+  :where(html[data-theme=dark]) .tray{background:var(--card2);border-color:#3b4d62}
+  :where(html[data-theme=dark]) .note.w{color:#f3c27a}
+  :where(html[data-theme=dark]) .note.e{color:#ff9a9a}
+  :where(html[data-theme=dark]) .note.i{background:#14324a;color:#a9d6f3}
+  :where(html[data-theme=dark]) .verdict.ok{color:#7fe0a9}
+  :where(html[data-theme=dark]) .verdict.warn{color:#f3c27a}
+  :where(html[data-theme=dark]) .verdict.err{color:#ff9a9a}
+  :where(html[data-theme=dark]) .addsw{color:#f3c27a}
+  :where(html[data-theme=dark]) .rsec{background:#1d2937;border-color:#33445a}
+  :where(html[data-theme=dark]) .legend i{background:#14502f;border-color:#2ecc71}
+  :where(html[data-theme=dark]) .px,:where(html[data-theme=dark]) .cx{color:#93a4b8}
+  :where(html[data-theme=dark]) .px:hover,:where(html[data-theme=dark]) .cx:hover{background:#5a2323;color:#ff9a9a}
+  :where(html[data-theme=dark]) .printbtn:disabled{background:#3b4b5d}
+  :where(html[data-theme=dark]) header{background:linear-gradient(135deg,#071a2e,#0d3a5c)}
+  @media print{
+    @page{size:A4 portrait;margin:11mm}
+    @page land{size:A4 landscape;margin:10mm}
+    .rp-land{page:land;break-before:page;break-after:page}
+    .rp-land .rp-svg{border:0;padding:0}
+    .rp-land svg{max-height:158mm;display:block;margin:0 auto}
+    .rp-land .rp-part.brk{break-after:page}
+    .rp-land .rp-t{break-inside:avoid}
+    html,body{background:#fff !important}
+    header,.wrap,footer{display:none !important}
+    #report{display:block}
+    .rp,.rp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-title">
+    <h1>Cisco Room Devices – PoE Power Calculator <span class="ver" id="appVer" title="Version of this file">V1.12.009</span></h1>
+    <p>1) Pick a video device &nbsp;›&nbsp; 2) add accessories &nbsp;›&nbsp; 3) see whether the onboard PoE is enough or which switch you need</p>
+  </div>
+  <div class="theme-seg" role="group" aria-label="Colour theme">
+    <button type="button" id="themeLight" class="a" aria-pressed="true">☀ Light</button>
+    <button type="button" id="themeDark" aria-pressed="false">🌙 Dark</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <section class="card" id="devCard">
+      <h2 class="step-h" id="devHead"><span class="num">1</span>Choose a Video Device<span class="chosen" id="devChosen"></span>
+        <button type="button" class="fold" id="devFold" aria-expanded="true" aria-controls="devBody" title="Fold / unfold this section">Fold ▲</button></h2>
+      <div id="devBody">
+        <div class="bubble" id="nameBubble">
+          <div class="grp devgrp">Room / Project name</div>
+          <input type="text" id="sumName" class="nameinp" placeholder="e.g. Boardroom 4.12" autocomplete="off" aria-label="Room / Project name">
+        </div>
+        <div id="devGrid"></div>
+        <div id="devFacts"></div>
+      </div>
+    </section>
+
+    <section class="card" id="accCard">
+      <h2 class="step-h"><span class="num off" id="accNum">2</span>Choose the accessories to connect</h2>
+      <div id="accList" class="empty">Select a video device first.</div>
+    </section>
+
+    <section class="card" id="optCard">
+      <h2 class="step-h"><span class="num off" id="optNum">3</span>add Switches and PoE Budget</h2>
+      <div class="opt">
+        <label>Planning basis&nbsp;
+          <select id="mode">
+            <option value="class">PoE class budget (what switches / codecs reserve) – recommended</option>
+            <option value="actual">Max. actual draw (optimistic)</option>
+          </select>
+        </label>
+        <label>Number of switches&nbsp;
+          <select id="swCount">
+            <option value="auto">Auto</option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+        </label>
+        <label>Switch model&nbsp;
+          <select id="swSel">
+            <option value="auto">Auto – recommend if needed</option>
+            <option value="none">None – onboard PoE only</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Catalyst switches allocate the full class budget per connected accessory, regardless of actual use – so “class budget” is the safe basis for sizing.</p>
+    </section>
+
+    <section class="card" id="sumCard">
+      <h2 class="step-h"><span class="num">4</span>Summary</h2>
+      <div class="opt">
+        <button class="printbtn" id="printBtn" disabled>🖨 Print summary</button>
+      </div>
+      <label class="dschk"><input type="checkbox" id="dsChk" checked> List the Cisco datasheet links of the used components in the summary</label>
+      <div id="dsPanel"></div>
+      <p class="hint">Creates a printable document (use “Save as PDF” in the print dialog to keep it as a file – it is named after the “Room / Project name” from section 1) with: the list of all equipment and its PoE data, a small connection schematic with port names, suggestions / warnings, and – if ticked – the online links to the matching Cisco datasheets on cisco.com (internet access needed to open them).</p>
+    </section>
+  </main>
+
+  <aside class="side">
+    <section class="card">
+      <h2 class="step-h" style="margin-bottom:10px">Result</h2>
+      <div id="result" class="empty">Select a video device to start.</div>
+    </section>
+  </aside>
+</div>
+
+<footer>
+  <details>
+    <summary>Sources, assumptions and open points</summary>
+    <ul>
+      <li>Data from the Cisco datasheets (Room Bar, Room Bar Pro, Room Kit Pro, Room Kit Pro G2, Room Kit EQ, Room Kit EQX, Room Navigator, Table / Ceiling Microphone Pro, Ceiling Loudspeaker Pro, Webex PTZ 4K Camera) and the guide “Configuring Catalyst Switches for Cisco Room Devices Accessories with AVoIP” (marked <i>Cisco Confidential</i>).</li>
+      <li>Board Pro G2 / G3 (datasheets): 1 PoE port (802.3af, 15.4 W budget, for the Room Navigator) + 1 non-PoE port; the guide lists the same for G2 (2 accessory ports, 1 PoE-capable). The G3 is modelled the same way because its datasheet shows identical ports. Own power: G2 networked standby 8 W, standby 1 W; G3 networked standby 12 W, deep sleep 1 W. Ceiling Loudspeaker Pro on Board Pro is not mentioned in the datasheets – the limit comes from your list.</li>
+      <li>Onboard PoE capacities: Room Bar 1×15.4 W · Room Bar Pro 3×15.4 W (60 W) · Room Kit Pro 2 PoE ports 15.4 W each (35 W total) · Room Kit Pro G2 8 ports, 120 W total · Room Kit EQ / EQX 4 ports, 90 W total.</li>
+      <li>Per-port limits for Pro G2, EQ and EQX are not stated in the datasheets (802.3bt, up to 90 W assumed). The total budget is what limits you there.</li>
+      <li><b>Ceiling Microphone Pro:</b> datasheet says Class 2, avg 3.5 W / max 4.5 W; the Catalyst guide says Class 3, up to 11 W. The calculator uses the conservative guide values.</li>
+      <li><b>Ceiling Loudspeaker Pro</b> (Class 4 / 30 W budget, typical 15 W, rated 24 W) is not listed in the Catalyst guide table – values are from its datasheet. Switch-side power values for the Room Vision PTZ and PTZ 4K are from the guide (Class 4, up to 24 W).</li>
+      <li>Room Kit EQX standard bundle: the datasheet states 3 of 4 PoE++ ports are used by Room Navigator, camera control and audio amplifier (1 port remains for mics/cameras). Camera and amplifier are modelled as using a port without PoE draw.</li>
+      <li>Room Bar datasheet mentions one PoE port for an IP microphone, the Catalyst guide for the Navigator; either way only one 15.4 W port exists.</li>
+      <li>Switch data: C1200-8FP-2G-OPT (8 × PoE+, 120 W) from the Catalyst guide. The Catalyst 9200CX / 9200 / 9200L / 9300 / 9300L models (PoE+ 30 W per port, default and upgraded PSU budgets, simultaneous 30 W ports, base power draw) come from the switch comparison supplied separately – not from the PDFs. “Simultaneous 30 W ports” = PoE budget ÷ 30 W, capped at the port count. The first switch connects to one onboard accessory port; further switches are modelled as chained to the previous one via their uplink ports (no PoE port used). The guide describes only one switch per Room Device. A non-PoE accessory port is preferred for the uplink. All listed switches cap at 30 W per port; accessories here need at most 30 W, so UPOE (-U / -UXG) models are not needed.</li>
+      <li>Quad Camera is not PoE-powered (external PSU; Quad Camera standby 6 W / avg 20 W / peak 70 W). They are listed here only because they occupy an accessory port.</li>
+      <li>Datasheet attachments: the summary lists the matching public Cisco datasheets as online links to cisco.com. Room Vision PTZ, Quad Camera and the Catalyst switches have no link here; the Catalyst guide is Cisco Confidential and is never linked.</li>
+      <li>Planning aid only – verify with the current Cisco datasheets and your Cisco partner before ordering.</li>
+    </ul>
+  </details>
+</footer>
+
+<div id="report"></div>
+<!-- optional: written by PoE-Calculator.exe to point the datasheet links to the folder next to the exe; harmless if missing -->
+
+<script>
+/* ---------------------------------------------------------------- DATA */
+const DEVICES = [
+  { id:'bar', name:'Room Bar', fam:'Bar', poePorts:1, nonPoePorts:0, perPort:15.4, total:15.4, perPortAssumed:false,
+    acc:['navt','navw','tmic','cmic'],
+    own:'In meeting 14.3 W · idle 8.2 W · net. standby 7 W · peak 86 W (86 W PSU)',
+    info:'1 accessory port (PoE 15.4 W). Any extra accessory means a switch.' },
+  { id:'barpro', name:'Room Bar Pro', fam:'Bar', poePorts:3, nonPoePorts:0, perPort:15.4, total:60, perPortAssumed:false,
+    acc:['navt','navw','tmic','cmic','cspk','ptz4k','vptz'],
+    own:'Average 20 W · networked standby 12.7 W · standby 1 W',
+    info:'3 PoE ports (802.3af, 15.4 W each; 1 for Navigator pairing, 2 for AV-over-IP peripherals).' },
+  { id:'bpg2', name:'Board Pro G2', fam:'Board', poePorts:1, nonPoePorts:1, perPort:15.4, total:15.4, perPortAssumed:false,
+    acc:['navt','navw','tmic','cmic','cspk','ptz4k','vptz'],
+    own:'Networked standby 8 W typical · standby 1 W typical (future SW release) · electrical rating 55": 3.0–1.5 A, 75": 4.0–2.0 A (100–240 V)',
+    info:'2 accessory ports: 1 PoE port (802.3af, 15.4 W) for the Room Navigator + 1 non-PoE port (external camera control / audio over IP). Up to 3 IP microphones by default, up to 8 with an AV integrator license; several IP mics need a PoE switch.' },
+  { id:'bpg3', name:'Board Pro G3', fam:'Board', poePorts:1, nonPoePorts:1, perPort:15.4, total:15.4, perPortAssumed:false,
+    acc:['navt','navw','tmic','cmic','cspk','ptz4k','vptz'],
+    own:'Networked standby 12 W typical · deep sleep 1 W typical · electrical rating 55": 3.0–1.5 A, 75": 4.0–2.0 A (100–240 V)',
+    info:'2 accessory ports: 1 PoE port (802.3af, 15.4 W) for the Room Navigator + 1 non-PoE port (external camera control / audio over IP). Up to 8 IP microphones. A Room Vision PTZ over IP needs a PoE+ switch or injector.' },
+  { id:'pro', name:'Room Kit Pro', fam:'Kit', poePorts:2, nonPoePorts:2, perPort:15.4, total:35, perPortAssumed:false,
+    acc:['navt','navw','tmic','cmic','cspk','ptz4k','quad'],
+    own:'Codec: no figure in datasheet · Quad Camera PSU: standby 6 W / avg 20 W / peak 70 W',
+    info:'4 accessory ports, only 2 with PoE (15.4 W each, 35 W total). 2 non-PoE ports are for direct camera pairing.' },
+  { id:'prog2', name:'Room Kit Pro G2', fam:'Kit', poePorts:8, nonPoePorts:1, manualPort:8, manualLabel:'10G port', perPort:90, total:120, perPortAssumed:true,
+    acc:['navt','navw','tmic','cmic','cspk','vptz','quad'],
+    own:'Codec PSU rated max 270 W (no consumption figures in datasheet)',
+    info:'8 × PoE/PoE+/PoE++ (802.3bt) with 120 W total budget, plus one 10G port for IP peripherals.' },
+  { id:'eq', name:'Room Kit EQ', fam:'Kit', poePorts:4, nonPoePorts:0, perPort:90, total:90, perPortAssumed:true,
+    acc:['navt','navw','tmic','cmic','cspk','ptz4k','vptz','quad'],
+    own:'In meeting 18 W · idle 18 W · display-off standby 15 W (codec)',
+    info:'4 × PoE++ (802.3bt) ports with 90 W total budget.' },
+  { id:'eqx', name:'Room Kit EQX', fam:'Kit', poePorts:4, nonPoePorts:0, perPort:90, total:90, perPortAssumed:true,
+    acc:['navt','navw','tmic','cmic','cspk','ptz4k','vptz'],
+    bundle:[{name:'Quad Camera (bundle)'},{name:'Audio amplifier (bundle)'}],
+    own:'Whole system (codec, Quad Camera, Navigator, audio): in call 150.9 W · idle 68.8 W · half-wake 67.9 W · standby 61.5 W',
+    info:'4 × PoE++ ports, 90 W total. In the standard bundle 3 ports are taken by Navigator, Quad Camera and amplifier – 1 remains.' }
+];
+
+/* reserve = PoE class budget; actual = max draw */
+const ACCESSORIES = [
+  { id:'navt', grp:'Control',    name:'Room Navigator Table Mount',    poe:'required', cls:'802.3af Class 0', reserve:15.4, actual:8,  max:3, def:1 },
+  { id:'navw', grp:'Control',    name:'Room Navigator Wall Mount',     poe:'required', cls:'802.3af Class 0', reserve:15.4, actual:8,  max:3 },
+  { id:'tmic', grp:'Microphone', name:'Table Microphone Pro',          poe:'required', cls:'Class 2',         reserve:7,    actual:5,  max:8 },
+  { id:'cmic', grp:'Microphone', name:'Ceiling Microphone Pro',        poe:'required', cls:'Class 3 (guide) / Class 2 (datasheet)', reserve:15.4, actual:11, max:8, note:'conservative guide values; datasheet: avg 3.5 W / max 4.5 W' },
+  { id:'cspk', grp:'Loudspeaker', name:'Ceiling Loudspeaker Pro',      poe:'required', cls:'802.3at Class 4', reserve:30,   actual:24, typ:15, max:8 },
+  { id:'vptz', grp:'Cameras',     name:'Room Vision PTZ',               poe:'optional', cls:'802.3at Class 4', reserve:30,   actual:24, max:8 },
+  { id:'ptz4k',grp:'Cameras',     name:'PTZ 4K Camera',                 poe:'optional', cls:'802.3at Class 4', reserve:30,   actual:24, max:2 },
+  { id:'quad', grp:'Cameras',     name:'Quad Camera',                   poe:'none',     cls:'external 70 W PSU', reserve:0,  actual:0,  max:1 },
+];
+
+/* IEEE 802.3 PoE classes: budget a switch/codec reserves (W) – from the Catalyst guide, Table 5 */
+/* per-device accessory limits (user's list, Dec 2026). Devices not listed keep the default max.
+   'cspk' = Ceiling Loudspeaker Pro, 'vptz' = Room Vision PTZ.
+   'mic' = Table Microphone Pro + Ceiling Microphone Pro TOGETHER (one shared total, any mix). */
+const DEV_LIMITS = {
+  barpro: { cspk:8,  mic:8, vptz:3 },   // Room Bar Pro
+  bpg2:   { cspk:8,  mic:8, vptz:1 },   // Board Pro G2
+  bpg3:   { cspk:8,  mic:8, vptz:1 },   // Board Pro G3 (PTZ limit not in the list – kept at the G2 value)
+  prog2:  { cspk:16, mic:8, vptz:5 },   // Room Kit Pro G2 (Codec Pro G2)
+  eq:     { cspk:8,  mic:8, vptz:3 }    // Room Kit EQ (Codec EQ)
+};
+const MIC_LIMIT_DEFAULT = 8;
+const NAV_LIMIT_DEFAULT = 3;      // Room Navigators (table + wall mount) share one limit
+const accLimit = (id) => {
+  const L = (state.dev && DEV_LIMITS[state.dev.id]) || {};
+  if(id==='tmic' || id==='cmic') return L[id] ?? L.mic ?? MIC_LIMIT_DEFAULT;
+  if(id==='navt' || id==='navw') return L.nav ?? NAV_LIMIT_DEFAULT;
+  return L[id] ?? accById[id].max;
+};
+const micTotal = () => (state.qty.tmic||0) + (state.qty.cmic||0);
+const micTotalLimit = () => ((state.dev && DEV_LIMITS[state.dev.id]) || {}).mic ?? MIC_LIMIT_DEFAULT;
+const navTotal = () => (state.qty.navt||0) + (state.qty.navw||0);
+/* how many more of this accessory can still be added */
+const accRoom = (id) => {
+  let room = accLimit(id) - (state.qty[id]||0);
+  if(id==='tmic' || id==='cmic') room = Math.min(room, micTotalLimit() - micTotal());
+  if(id==='navt' || id==='navw') room = Math.min(room, accLimit(id) - navTotal());
+  return Math.max(0, room);
+};
+
+const POE_CLASSES = { 0:15.4, 1:4, 2:7, 3:15.4, 4:30, 5:45, 6:60, 7:75, 8:90 };
+const POE_STD = { 0:'802.3af',1:'802.3af',2:'802.3af',3:'802.3af',4:'802.3at (PoE+)',5:'802.3bt Type 3',6:'802.3bt Type 3',7:'802.3bt Type 4',8:'802.3bt Type 4' };
+
+/* Switch catalogue. perPort = 30 W (802.3at PoE+) for all models.
+   budget = PoE budget with the default PSU, maxBudget = with the upgraded / second PSU.
+   base = switch's own draw without PoE (W, low–high). */
+const SWITCH_MODELS = [
+  { id:'c1200',  name:'Catalyst C1200-8FP-2G-OPT',  ports:8,  budget:120, maxBudget:120, psu:'internal PSU', base:null,
+    note:'unmanaged-style switch for non-Cisco / local installs (Catalyst guide)' },
+  { id:'c9cx8',  name:'Catalyst C9200CX-8P-2X2G-E',  ports:8,  budget:240, maxBudget:240, psu:'315 W AC internal (fixed, no 2nd bay)', base:[18,25], fanless:true },
+  { id:'c9cx12', name:'Catalyst C9200CX-12P-2X2G-E', ports:12, budget:240, maxBudget:240, psu:'315 W AC internal (fixed, no 2nd bay)', base:[22,30], fanless:true,
+    note:'the 240 W pool is shared across 12 ports – at most 8 ports can deliver 30 W at once' },
+  { id:'c9200l', name:'Catalyst C9200L-24P-4G-E',    ports:24, budget:370, maxBudget:740, psu:'1× PWR-C5-600WAC', psu2:'2× PWR-C5-600WAC', base:[40,55] },
+  { id:'c9200',  name:'Catalyst C9200-24P-E',        ports:24, budget:370, maxBudget:740, psu:'1× PWR-C6-600WAC', psu2:'2× PWR-C6-600WAC', base:[45,60] },
+  { id:'c9300',  name:'Catalyst C9300-24P-E',        ports:24, budget:445, maxBudget:720, psu:'1× PWR-C1-715WAC', psu2:'dual 715 W or 1100 W PSUs', base:[55,70] },
+  { id:'c9300l', name:'Catalyst C9300L-24P-4G-E',    ports:24, budget:505, maxBudget:720, psu:'1× PWR-C1-715WAC-P', psu2:'with 1100 W secondary PSU', base:[45,60] }
+];
+/* every model with the default PSU, plus a variant with the upgraded PSU where one exists; sorted small → large */
+const SWITCHES = [];
+for(const m of SWITCH_MODELS){
+  SWITCHES.push({ ...m, perPort:30, id:m.id, variant:'default', sim:Math.min(m.ports,Math.floor(m.budget/30)), psuText:m.psu });
+  if(m.maxBudget>m.budget) SWITCHES.push({ ...m, perPort:30, id:m.id+'-2psu', name:m.name+' (upgraded PSU)', budget:m.maxBudget, variant:'upgraded', sim:Math.min(m.ports,Math.floor(m.maxBudget/30)), psuText:m.psu2, baseBudget:m.budget });
+}
+SWITCHES.sort((a,b)=> a.budget-b.budget || a.ports-b.ports);
+
+/* ---------------------------------------------------------------- LOGIC */
+const state = { fold:{}, devFolded:false, dev:null, qty:{}, psu:{}, mode:'class', swSel:'auto', nSw:'auto', swModel:[], swParent:[], custom:[], customId:0, manual:false, layout:null, sel:null };
+const accById = Object.fromEntries(ACCESSORIES.map(a=>[a.id,a]));
+const accIds = d => ACCESSORIES.map(a=>a.id).filter(id=>d.acc.includes(id));   // order as shown in step 2
+const fmt = n => (Math.round(n*10)/10).toString().replace(/\.0$/,'');
+
+function buildItems(dev){
+  const items=[];
+  for(const id of accIds(dev)){
+    const a=accById[id], q=state.qty[id]||0;
+    for(let i=0;i<q;i++){
+      const onPoe = a.poe==='required' || (a.poe==='optional' && state.psu[id]!=='psu');
+      items.push({ key:id+'#'+i, id, name:a.name+(q>1?' #'+(i+1):''), base:a.name, poe:onPoe, reserve:onPoe?a.reserve:0, actual:onPoe?a.actual:0,
+                   isNav:(id==='navt'||id==='navw'), extPower:!onPoe, clsText:onPoe?a.cls:(a.poe==='none'?a.cls:'own PSU / injector ('+a.cls+' if PoE)') });
+    }
+  }
+  for(const c of state.custom){
+    const onPoe = c.cls!=='none';
+    const res = onPoe ? POE_CLASSES[c.cls] : 0;
+    const act = onPoe ? (c.watts>0 ? c.watts : res) : 0;
+    const nm = (c.name||'').trim() || '3rd-party device '+(state.custom.indexOf(c)+1);
+    for(let i=0;i<c.qty;i++) items.push({ key:'cust'+c.id+'#'+i, id:'cust', name:nm+(c.qty>1?' #'+(i+1):''), base:nm, poe:onPoe, reserve:res, actual:act, isNav:false, extPower:!onPoe, clsText:onPoe?('Class '+c.cls+' – '+POE_STD[c.cls]):'own power supply' });
+  }
+  (dev.bundle||[]).forEach((b,i)=>items.push({ key:'bundle#'+i, id:'bundle', name:b.name, base:b.name, poe:false, reserve:0, actual:0, extPower:true, fixed:true, clsText:'bundle – external power' }));
+  return items;
+}
+const need = it => state.mode==='class' ? it.reserve : it.actual;
+const SW_MAX = Math.max(...SWITCHES.map(s=>s.ports));
+
+/* automatic placement (used until the user drags something) */
+function place(dev, items, ups){
+  ups = ups || [];
+  const slots=[];
+  for(let i=0;i<dev.poePorts;i++) slots.push({poe:true,item:null});
+  for(let i=0;i<dev.nonPoePorts;i++) slots.push({poe:false,item:null});
+  const overflow=[]; let sum=0, uplinkOk=true;
+  const auto = (x,idx)=>!x.item && idx!==dev.manualPort;   // the manual-only port is never filled automatically
+  const take = (item, wantPoe)=>{
+    let s = slots.find((x,idx)=>auto(x,idx) && x.poe===wantPoe) || slots.find(auto);
+    if(s){ s.item=item; return true; } return false;
+  };
+  for(const i of ups){
+    const it={name:'Switch uplink', uplink:true, key:'uplink:'+i, swIdx:i};
+    // last port first, then counting backwards (the manual-only 10G port is skipped)
+    let f=-1;
+    for(let x=slots.length-1; x>=0; x--) if(!slots[x].item && x!==dev.manualPort){ f=x; break; }
+    if(f>=0) slots[f].item=it; else uplinkOk=false;
+  }
+  // devices no listed switch could power (> max per-port) can only live on the video device, so they get their ports first
+  const swPP = Math.max(...SWITCHES.map(s=>s.perPort));
+  const isBig = it => it.poe && need(it)>swPP;
+  const putPoe = it => {
+    const n=need(it);
+    const s=slots.find(x=>!x.item && x.poe);
+    if(s && n<=dev.perPort && sum+n<=dev.total){ s.item=it; sum+=n; }
+    else overflow.push(it);
+  };
+  items.filter(isBig).sort((a,b)=>need(a)-need(b)).forEach(putPoe);
+  for(const it of items.filter(i=>!i.poe)) if(!take(it,false)) overflow.push(it);
+  // then Navigator first, then smallest first
+  items.filter(i=>i.poe && !isBig(i)).sort((a,b)=> (b.isNav-a.isNav) || (need(a)-need(b))).forEach(putPoe);
+  return { slots, overflow, sum, uplinkOk };
+}
+
+/* layout = which accessory sits on which port:
+   { dev:[key|null], sws:[ [key|null ×SW_MAX], … one array per switch ], tray:[key] } */
+const forcedNone = () => state.swSel==='none';
+const forcedSwitch = () => SWITCHES.find(s=>s.id===state.swSel);
+const LARGEST = SWITCHES[SWITCHES.length-1];
+const MAX_SW = 6;
+const emptySw = () => Array(SW_MAX).fill(null);
+const swCap = () => forcedSwitch() || LARGEST;
+const capFor = si => SWITCHES.find(s=>s.id===state.swModel[si]) || swCap();
+const swFits = (s, n, w, maxItem) => n<=s.ports && w<=s.budget+1e-9 && maxItem<=s.perPort;
+
+/* balanced split: biggest accessory first onto the least loaded switch */
+function distribute(list, n){
+  const g=Array.from({length:n},()=>({items:[],w:0}));
+  for(const it of [...list].sort((a,b)=>need(b)-need(a))){
+    const t=g.reduce((m,s)=>(s.w<m.w?s:m),g[0]);
+    t.items.push(it); t.w+=need(it);
+  }
+  g.forEach(x=>x.items.sort((a,b)=>list.indexOf(a)-list.indexOf(b)));
+  return g;
+}
+
+const isUp = k => typeof k==='string' && k.startsWith('uplink');
+/* default uplink position inside a switch: the last free port (calc() later pulls it back to the last port of the real model) */
+const lastFreeIdx = (arr, limit) => { for(let x=Math.min(arr.length, limit==null?arr.length:limit)-1; x>=0; x--) if(!arr[x]) return x; return -1; };
+/* where does switch i connect to?  'dev' = accessory port of the video device, or the index of another switch */
+function parentOf(i, n){
+  const v=state.swParent[i];
+  if(v==='dev') return 'dev';
+  if(Number.isInteger(v) && v!==i && v>=0 && v<n) return v;
+  return i===0 ? 'dev' : i-1;
+}
+
+function autoLayout(dev, items){
+  let r = place(dev, items, []);
+  const wanted = state.nSw;
+  const needSw = !forcedNone() && (r.overflow.length>0 || !!forcedSwitch() || wanted!=='auto');
+  if(!needSw) return { dev:r.slots.map(s=>s.item?s.item.key:null), sws:[], tray:r.overflow.map(i=>i.key) };
+  r = place(dev, items, [0]);
+  const cap=swCap();
+  let n;
+  if(wanted==='auto'){
+    n=1;
+    const ok=k=>distribute(r.overflow,k).every((g,i)=>swFits(cap,1+g.items.length+Array.from({length:k},(_,j)=>j).filter(j=>parentOf(j,k)===i).length,g.w,Math.max(0,...g.items.map(need))));
+    while(n<MAX_SW && !ok(n)) n++;
+  } else n=wanted;
+  const roots=Array.from({length:n},(_,i)=>i).filter(i=>parentOf(i,n)==='dev');
+  if(roots.length!==1 || roots[0]!==0) r = place(dev, items, roots);
+  const L = { dev:r.slots.map(s=>s.item?s.item.key:null), sws:[], tray:[] };
+  for(const g of distribute(r.overflow,n)){
+    const a=emptySw();
+    g.items.forEach((it,i)=>{ if(i<SW_MAX) a[i]=it.key; else L.tray.push(it.key); });
+    L.sws.push(a);
+  }
+  for(let j=0;j<n;j++){ const pj=parentOf(j,n); if(pj!=='dev'){ const a=L.sws[pj], f=lastFreeIdx(a,a.length-1); if(f>=0) a[f]='uplink:'+j; } }
+  return L;
+}
+
+function ensureUplink(L, dev, key){
+  if(L.dev.includes(key)) return true;
+  // the last port is tried first, then counting backwards; the 10G port is only used when you drag a link onto it
+  for(let f=L.dev.length-1; f>=0; f--){
+    if(!L.dev[f] && f!==dev.manualPort){ L.dev[f]=key; return true; }
+  }
+  return false;
+}
+
+/* keep the user's manual layout valid when accessories / options change */
+function reconcile(L0, dev, items){
+  const byKey=Object.fromEntries(items.map(i=>[i.key,i]));
+  const keep=k=>(k&&(byKey[k]||isUp(k)))?k:null;
+  const L={ dev:L0.dev.map(k=>(isUp(k)||byKey[k])?k:null), sws:L0.sws.map(a=>a.map(keep)), tray:L0.tray.filter(k=>byKey[k]) };
+  const swLoad=a=>({ n:a.filter(Boolean).length, w:a.reduce((s,k)=>s+((k&&byKey[k])?need(byKey[k]):0),0) });
+  const freeIn=()=>{ for(let si=0;si<L.sws.length;si++){ const i=L.sws[si].findIndex(k=>!k); if(i>=0) return [si,i]; } return null; };
+
+  // number of switches
+  if(forcedNone()){ L.sws.forEach(a=>a.forEach(k=>{ if(k&&!isUp(k)) L.tray.push(k); })); L.sws=[]; }
+  else {
+    const last=L.sws.reduce((m,a,i)=>a.some(k=>k&&!isUp(k))?i+1:m,0);
+    const n = state.nSw==='auto' ? Math.max(last, forcedSwitch()?1:0) : state.nSw;
+    if(L.sws.length>n){
+      const removed=L.sws.splice(n);
+      for(const a of removed) for(const k of a) if(k&&!isUp(k)){ const f=freeIn(); if(f) L.sws[f[0]][f[1]]=k; else L.tray.push(k); }
+    }
+    while(L.sws.length<n) L.sws.push(emptySw());
+  }
+
+  // accessories that are new in this layout
+  const placed=new Set([...L.dev,...L.sws.flat(),...L.tray].filter(Boolean));
+  const devSum=()=>L.dev.reduce((s,k)=>s+((k&&byKey[k]&&byKey[k].poe)?need(byKey[k]):0),0);
+  for(const it of items){
+    if(placed.has(it.key)) continue;
+    const n=need(it);
+    let idx=-1;
+    if(it.poe){ idx=L.dev.findIndex((k,i)=>!k && i<dev.poePorts); if(idx>=0 && !(n<=dev.perPort && devSum()+n<=dev.total)) idx=-1; }
+    else { const okp=(k,i)=>!k && i!==dev.manualPort; idx=L.dev.findIndex((k,i)=>okp(k,i) && i>=dev.poePorts); if(idx<0) idx=L.dev.findIndex(okp); }
+    if(idx>=0){ L.dev[idx]=it.key; continue; }
+    if(forcedNone()){ L.tray.push(it.key); continue; }
+    let done=false;
+    for(let si=0;si<L.sws.length && !done;si++){
+      const cap=capFor(si), ld=swLoad(L.sws[si]), f=L.sws[si].findIndex(k=>!k);
+      if(f>=0 && ld.n+2<=cap.ports && ld.w+n<=cap.budget+1e-9 && n<=cap.perPort){ L.sws[si][f]=it.key; done=true; }
+    }
+    if(!done && state.nSw==='auto' && L.sws.length<MAX_SW){ const a=emptySw(); a[0]=it.key; L.sws.push(a); done=true; }
+    if(!done){ const f=freeIn(); if(f && state.nSw!=='auto'){ L.sws[f[0]][f[1]]=it.key; done=true; } }
+    if(!done) L.tray.push(it.key);
+  }
+
+  // uplink chips: each switch's link sits on the video device or on its parent switch
+  const nn=L.sws.length, par=i=>parentOf(i,nn);
+  const fixArr=(arr,pidx)=>{ for(let x=0;x<arr.length;x++){ const k=arr[x]; if(isUp(k)){ const j=Number(k.split(':')[1]); if(j>=nn || par(j)!==pidx) arr[x]=null; } } };
+  fixArr(L.dev,'dev'); L.sws.forEach((a,si)=>fixArr(a,si));
+  for(let j=0;j<nn;j++){
+    const pj=par(j), key='uplink:'+j;
+    if(pj==='dev') ensureUplink(L, dev, key);
+    else if(!L.sws[pj].includes(key)){ const a=L.sws[pj], f=lastFreeIdx(a,a.length-1); if(f>=0) a[f]=key; else { const g=lastFreeIdx(a); if(g>=0) a[g]=key; } }
+  }
+  return L;
+}
+
+function calc(){
+  const dev=state.dev; if(!dev) return null;
+  const items=buildItems(dev);
+  const byKey=Object.fromEntries(items.map(i=>[i.key,i]));
+  const poeItems=items.filter(i=>i.poe);
+  const totals = { reserve:poeItems.reduce((s,i)=>s+i.reserve,0), actual:poeItems.reduce((s,i)=>s+i.actual,0), count:items.length };
+  const onboardCap = Math.min(dev.total, dev.poePorts*dev.perPort);
+
+  const L = state.manual && state.layout ? reconcile(state.layout, dev, items) : autoLayout(dev, items);
+  state.layout = L;
+  const problems=[];
+
+  // --- switches
+  const n=L.sws.length, hasSwitch=n>0;
+  const forced=forcedSwitch();
+  const parents=Array.from({length:n},(_,i)=>parentOf(i,n));
+  const swInfo=[];
+  L.sws.forEach((arr,si)=>{
+    const its=arr.filter(k=>k&&byKey[k]).map(k=>byKey[k]);
+    const nP=arr.filter(Boolean).length, wP=its.reduce((s,i)=>s+need(i),0), mx=Math.max(0,...its.map(need));
+    const recommended = forced || SWITCHES.find(s=>swFits(s,nP+1,wP,mx)) || LARGEST;   // +1 = the switch's own uplink port
+    const ov = SWITCHES.find(s=>s.id===state.swModel[si]);
+    const sw = ov || recommended;
+    const fit = swFits(sw,nP+1,wP,mx);
+    const label='Switch '+(si+1);
+    if(!fit){
+      if(mx>sw.perPort) problems.push(label+': an accessory needs more than the '+sw.perPort+' W per-port limit of '+sw.name+'.');
+      else problems.push(label+': '+(sw.variant==='default'&&sw.maxBudget>sw.budget?'consider the upgraded-PSU variant ('+sw.maxBudget+' W). ':'')+'the accessories and links on it ('+nP+' ports + 1 uplink port, '+fmt(wP)+' W) exceed one '+sw.name+' ('+sw.ports+' ports / '+sw.budget+' W). Choose a larger switch in the list, add another switch (“＋ Add another switch”), or move accessories to the video device.');
+    }
+    // compact items that sit beyond the last port of the (possibly smaller) switch
+    // the switch's own uplink always takes the last free port (reserved before anything else is pulled back)
+    let localIdx=lastFreeIdx(arr,sw.ports); if(localIdx>=0) arr[localIdx]='local:'+si;
+    [...arr.keys()].filter(i=>i>=sw.ports && arr[i]).sort((a,b)=>(isUp(arr[b])-isUp(arr[a])) || (isUp(arr[a]) ? b-a : a-b)).forEach(i=>{ const k=arr[i]; if(!k) return; const f=isUp(k)?lastFreeIdx(arr,sw.ports):arr.findIndex((x,j)=>!x && j<sw.ports); arr[i]=null; if(f>=0) arr[f]=k; else if(!isUp(k)) L.tray.push(k); });   // uplinks first (highest port first, so the order is kept), then accessories
+    if(localIdx>=0) arr[localIdx]=null;
+    const slots=[]; let w=0, aw=0;
+    for(let i=0;i<sw.ports;i++){
+      if(i===localIdx){ slots.push({poe:true,key:null,item:{uplink:true,local:true,name:'Switch uplink',swIdx:si},bad:'',local:true}); continue; }
+      const kk=arr[i], it=isUp(kk)?{uplink:true,name:'Switch uplink',key:kk,swIdx:Number(kk.split(':')[1])}:(byKey[kk]||null); let bad='';
+      if(it&&!it.uplink){ w+=need(it); aw+=it.actual; if(need(it)>sw.perPort) bad='Needs more than the '+sw.perPort+' W per-port limit.'; }
+      slots.push({poe:true,key:arr[i]||null,item:it,bad});
+    }
+    swInfo.push({ idx:si, label, sw, recommended, overridden:!!ov, fit, slots, w, actualW:aw, used:slots.filter(s=>s.item).length, parent:parents[si] });
+  });
+  // every switch must reach the video device
+  parents.forEach((p,i)=>{ let cur=i, st=0; while(cur!=='dev' && st<=n){ cur=parents[cur]; st++; } if(cur!=='dev') problems.push('Switch '+(i+1)+' has no connection to '+dev.name+' (connection loop) – change “Connected to”.'); });
+  parents.forEach((p,i)=>{ if(p!=='dev' && !L.sws[p].includes('uplink:'+i)) problems.push('No free port on Switch '+(p+1)+' to connect Switch '+(i+1)+' – free a port there, or change “Connected to”.'); });
+  parents.forEach((p,i)=>{ if(p==='dev' && !L.dev.includes('uplink:'+i) && !ensureUplink(L,dev,'uplink:'+i)) problems.push('No free accessory port is left on '+dev.name+' to connect Switch '+(i+1)+' – free a port (drag an accessory away), connect it to another switch, or choose another video device.'); });
+
+  // --- video device slots + checks
+  const devSlots = L.dev.map((k,i)=>({ poe:i<dev.poePorts, label:(i===dev.manualPort?dev.manualLabel:''), key:k, item:isUp(k)?{uplink:true,name:'Switch uplink',key:k,swIdx:Number(k.split(':')[1])}:(byKey[k]||null), bad:'' }));
+  // local uplink port <-> port on the far end (video device or parent switch)
+  swInfo.forEach((si,i)=>{
+    const lx=si.slots.findIndex(x=>x.local); si.localIdx=lx;
+    let far=null;
+    if(parents[i]==='dev'){ const x=L.dev.indexOf('uplink:'+i); if(x>=0) far={at:dev.name, port:portName(devSlots[x],x)}; }
+    else { const x=L.sws[parents[i]].indexOf('uplink:'+i); if(x>=0) far={at:'Switch '+(parents[i]+1), port:'PoE port '+(x+1)}; }
+    si.far=far;
+    if(lx>=0){ si.slots[lx].item.far=far; si.slots[lx].item.localPort=lx+1; }
+  });
+  const tagFar=s=>{ if(s.item&&s.item.uplink&&!s.item.local){ const lx=swInfo[s.item.swIdx]?swInfo[s.item.swIdx].localIdx:-1; s.item.localPort=lx>=0?lx+1:null; } };
+  devSlots.forEach(tagFar); swInfo.forEach(si=>si.slots.forEach(tagFar));
+  let devW=0;
+  for(const s of devSlots){
+    if(!s.item||s.item.uplink) continue;
+    if(s.item.poe){
+      const n=need(s.item); devW+=n;
+      if(!s.poe) s.bad='This accessory needs PoE, but this is a non-PoE port.';
+      else if(n>dev.perPort) s.bad='Needs '+fmt(n)+' W – more than the '+fmt(dev.perPort)+' W per-port limit.';
+    }
+  }
+  for(const s of devSlots) if(s.bad) problems.push(s.item.name+': '+s.bad);
+  if(devW>onboardCap+1e-9) problems.push(dev.name+' PoE budget exceeded: '+fmt(devW)+' W reserved of '+fmt(onboardCap)+' W. Move accessories to a switch or to their own power supply.');
+
+  const swW=swInfo.reduce((s,x)=>s+x.w,0), swActualW=swInfo.reduce((s,x)=>s+x.actualW,0);
+  const tray=L.tray.map(k=>byKey[k]).filter(Boolean);
+  if(tray.length) problems.push(tray.length+' accessor'+(tray.length>1?'ies are':'y is')+' not connected: '+tray.map(i=>i.name).join(', ')+'. Drag '+(tray.length>1?'them':'it')+' onto a port.');
+
+  // another switch is only needed when the switched accessories (plus one uplink port) do not fit one switch of the largest available model
+  const one = forcedSwitch() || LARGEST;
+  const onSw = L.sws.flat().filter(k=>k && !isUp(k) && byKey[k]);
+  const swNeed = onSw.reduce((s,k)=>s+need(byKey[k]),0), swMax = Math.max(0,...onSw.map(k=>need(byKey[k])));
+  const needMulti = n>1 && !swFits(one, onSw.length+1, swNeed, swMax);
+  const status = problems.length ? 'err' : (needMulti ? 'warn' : 'ok');
+  return { dev, items, byKey, totals, onboardCap, devSlots, swInfo, parents, devW, swW, swActualW, hasSwitch, needMulti, problems, status, tray, L };
+}
+
+/* ---------------------------------------------------------------- UI */
+const $ = id => document.getElementById(id);
+
+/* sub-sections of step 1 (device ids, in display order) */
+const DEV_GROUPS = [
+  { title:'ROOM DEVICES',  ids:['bar','barpro'] },
+  { title:'CODEC BASED',   ids:['eq','pro','prog2','eqx'] },
+  { title:'COLLABORATION BOARDS', ids:['bpg2','bpg3'] }
+];
+function renderDevices(){
+  const tile = d=>`
+    <button class="dev ${state.dev&&state.dev.id===d.id?'sel':''}" data-dev="${d.id}">
+      <b>${d.name}</b>
+      <span>${d.poePorts} PoE port${d.poePorts>1?'s':''} · ${fmt(d.total)} W total</span>
+      <span class="tag ${d.total>=90?'green':d.total>=35?'amber':'grey'}">${d.total>=90?'High PoE budget':d.total>=35?'Medium PoE budget':'Low PoE budget'}</span>
+    </button>`;
+  // sub-sections of step 1; any device not listed in DEV_GROUPS is still shown at the end
+  const grouped = DEV_GROUPS.map(g=>({ title:g.title, devs:g.ids.map(id=>DEVICES.find(d=>d.id===id)).filter(Boolean) }));
+  const listed = new Set(DEV_GROUPS.flatMap(g=>g.ids));
+  const rest = DEVICES.filter(d=>!listed.has(d.id));
+  if(rest.length) grouped.push({ title:'OTHER', devs:rest });
+  $('devGrid').innerHTML = grouped.map(g=>`<div class="bubble"><div class="grp devgrp">${g.title}</div><div class="grid">${g.devs.map(tile).join('')}</div></div>`).join('');
+  $('devGrid').querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>selectDevice(b.dataset.dev));
+  const d=state.dev;
+  $('devFacts').innerHTML = d ? `
+    <div class="facts">
+      <div class="fact">PoE-capable ports<b>${d.poePorts}</b></div>
+      <div class="fact">Max. per port<b>${d.perPortAssumed?'up to ':''}${fmt(d.perPort)} W</b></div>
+      <div class="fact">Total PoE budget<b>${fmt(d.total)} W</b></div>
+      <div class="fact">Usable onboard<b>${fmt(Math.min(d.total,d.poePorts*d.perPort))} W</b></div>
+    </div>
+    <p class="hint">${d.info}</p>
+    <p class="hint"><b>Own power:</b> ${d.own}</p>` : '';
+}
+
+/* section 1: fold / unfold (starts unfolded; folds automatically when a device is picked) */
+function setDevFold(folded){
+  state.devFolded = !!folded;
+  $('devCard').classList.toggle('folded', state.devFolded);
+  $('devFold').setAttribute('aria-expanded', String(!state.devFolded));
+  $('devFold').textContent = state.devFolded ? 'Unfold ▼' : 'Fold ▲';
+  $('devChosen').textContent = state.dev ? state.dev.name : '';
+}
+
+/* switch that is added automatically when a device is chosen (device id -> switch model id) */
+const DEVICE_AUTO_SWITCH = { eqx:'c1200' };
+
+function selectDevice(id){
+  state.dev=DEVICES.find(d=>d.id===id);
+  state.fold={}; state.qty={}; state.psu={}; state.manual=false; state.layout=null; state.sel=null; state.nSw='auto'; state.swModel=[]; state.swParent=[]; $('swCount').value='auto';
+  for(const a of ACCESSORIES) if(state.dev.acc.includes(a.id) && a.def) state.qty[a.id]=a.def;
+  // Room Kit EQX: the Catalyst C1200-8FP-2G-OPT is added automatically (the user can still change the model or the switch count)
+  if(DEVICE_AUTO_SWITCH[state.dev.id]){ state.nSw=1; state.swModel=[DEVICE_AUTO_SWITCH[state.dev.id]]; $('swCount').value='1'; }
+  $('accNum').classList.remove('off'); $('optNum').classList.remove('off'); $('printBtn').disabled=false;
+  renderDevices(); renderAcc(); renderResult();
+  setDevFold(true);
+}
+
+function renderAcc(){
+  const d=state.dev; if(!d) return;
+  let html='', last='';
+  for(const id of accIds(d)){
+    const a=accById[id], q=state.qty[id]||0;
+    if(a.grp!==last){ html+=`<div class="grp">${a.grp}</div>`; last=a.grp; }
+    const poeTxt = a.poe==='required' ? `PoE · ${a.cls} · reserves ${fmt(a.reserve)} W · up to ${fmt(a.actual)} W`
+                 : a.poe==='optional' ? `PoE optional · ${a.cls} · reserves ${fmt(a.reserve)} W · up to ${fmt(a.actual)} W`
+                 : `No PoE · ${a.cls}`;
+    const seg = (a.poe==='optional' && q>0) ? `<div class="seg" data-psu="${id}">
+        <button class="${state.psu[id]!=='psu'?'a':''}" data-v="poe">Powered by PoE</button>
+        <button class="${state.psu[id]==='psu'?'a':''}" data-v="psu">Own PSU / injector</button></div>` : '';
+    html+=`<div class="acc ${q?'on':''}">
+      <div class="dragbox" draggable="true" data-drag="${id}" title="Drag this accessory onto a port in the Result section (adds one and plugs it in there) – or click it, then click a port"></div>
+      <div><h4>${a.name}</h4><div class="sub">${poeTxt}${a.note?' <i>('+a.note+')</i>':''}</div>${seg}</div>
+      <div class="stepper"><button data-m="${id}" ${q<=0?'disabled':''}>−</button><div class="q">${q}</div><button data-p="${id}" ${accRoom(id)<=0?'disabled':''}>+</button></div>
+    </div>`;
+  }
+  if(!state.custom.length) state.custom.push({id:++state.customId,name:'',cls:3,watts:0,qty:0});   // there is always one free field for 3rd-party equipment (counts once you press +)
+  html+=`<div class="grp">3rd Party Equipment</div>`;
+  state.custom.forEach(c=>{
+    const opts=['<option value="none"'+(c.cls==='none'?' selected':'')+'>No PoE (own power supply)</option>'].concat(Object.keys(POE_CLASSES).map(k=>`<option value="${k}"${String(c.cls)===k?' selected':''}>Class ${k} – ${POE_STD[k]} – ${fmt(POE_CLASSES[k])} W</option>`)).join('');
+    html+=`<div class="acc cust ${c.qty?'on':''}" data-cid="${c.id}">
+      <div class="dragbox" draggable="true" data-drag="cust:${c.id}" title="Drag this 3rd-party device onto a port in the Result section (adds one and plugs it in there) – or click it, then click a port"></div>
+      <div class="custf">
+        <input type="text" class="c-name" placeholder="Free field: name of the 3rd-party equipment (optional)" value="${(c.name||'').replace(/"/g,'&quot;')}">
+        <label>PoE class <select class="c-cls">${opts}</select></label>
+        <label>up to <input type="number" class="c-w" min="0" step="0.1" style="width:70px" placeholder="${c.cls==='none'?'–':fmt(POE_CLASSES[c.cls])}" value="${c.watts||''}" ${c.cls==='none'?'disabled':''}> W</label>
+        <div class="sub c-warn"></div>
+      </div>
+      <div class="stepper"><button data-cm="${c.id}" ${c.qty<=0?'disabled':''}>−</button><div class="q">${c.qty}</div><button data-cp="${c.id}" ${c.qty>=16?'disabled':''}>+</button>
+        <button class="rmcust" data-cr="${c.id}" title="Remove this 3rd-party device">✕</button></div>
+    </div>`;
+  });
+  html+=`<button class="reset addbtn" id="addCustom">＋ Add another 3rd-party device</button><p class="hint">Enter the PoE class (sets the budget a switch reserves) and the maximum draw of the device in W. Leave “up to” empty to use the class budget. Classes 5–8 (802.3bt) exceed the 30 W per port of the listed switches.</p>`;
+  if(d.bundle) html+=`<p class="hint">Standard bundle components of the ${d.name} (${d.bundle.map(b=>b.name).join(', ')}) are already counted as occupying ports.</p>`;
+  $('accList').className=''; $('accList').innerHTML=html;
+  $('accList').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ state.qty[b.dataset.p]=(state.qty[b.dataset.p]||0)+1; renderAcc(); renderResult(); });
+  $('accList').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ state.qty[b.dataset.m]=Math.max(0,(state.qty[b.dataset.m]||0)-1); renderAcc(); renderResult(); });
+  const cust=id=>state.custom.find(c=>c.id===Number(id));
+  const warn=row=>{ const c=cust(row.dataset.cid); const w=row.querySelector('.c-warn'); if(!c||!w) return;
+    const lim=c.cls==='none'?0:POE_CLASSES[c.cls]; w.textContent = (c.cls!=='none' && c.watts>lim) ? '⚠ Draw is above the class budget ('+fmt(lim)+' W) – pick a higher class.' : ''; };
+  $('accList').querySelectorAll('.acc.cust').forEach(row=>{
+    warn(row);
+    row.querySelector('.c-name').oninput=e=>{ cust(row.dataset.cid).name=e.target.value; renderResult(); };
+    row.querySelector('.c-cls').onchange=e=>{ const c=cust(row.dataset.cid); c.cls=e.target.value==='none'?'none':Number(e.target.value); renderAcc(); renderResult(); };
+    row.querySelector('.c-w').oninput=e=>{ cust(row.dataset.cid).watts=Math.max(0,parseFloat(e.target.value)||0); warn(row); renderResult(); };
+  });
+  $('accList').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ cust(b.dataset.cp).qty++; renderAcc(); renderResult(); });
+  $('accList').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ const c=cust(b.dataset.cm); c.qty=Math.max(0,c.qty-1); renderAcc(); renderResult(); });
+  $('accList').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{ state.custom=state.custom.filter(c=>c.id!==Number(b.dataset.cr)); renderAcc(); renderResult(); });
+  $('addCustom').onclick=()=>{ state.custom.push({id:++state.customId,name:'',cls:3,watts:0,qty:1}); renderAcc(); renderResult(); };
+  $('accList').querySelectorAll('[data-psu] button').forEach(b=>b.onclick=()=>{ state.psu[b.parentNode.dataset.psu]=b.dataset.v; renderAcc(); renderResult(); });
+}
+
+function barHtml(label, val, max, extra){
+  const p = max>0 ? Math.min(100,val/max*100) : 0;
+  const cls = val>max+1e-9 ? 'e' : p>85 ? 'w' : '';
+  return `<div class="bar"><div class="lbl"><span>${label}</span><span>${extra||''}</span></div><div class="track"><div class="fill ${cls}" style="width:${p}%"></div></div></div>`;
+}
+function chipHtml(it, key, deletable){
+  const up=!!it.uplink;
+  const w = up ? (it.localPort ? 'Switch '+((it.swIdx||0)+1)+' · port '+it.localPort : 'Link to switch') : it.poe ? fmt(need(it))+' W' : 'ext. power';
+  const canDel = deletable && !up && !it.fixed;   // standard bundle components cannot be deleted
+  return `<div class="chip ${up?'up':''} ${(!up&&it.extPower)?'ext':''} ${state.sel===key?'sel':''} ${canDel?'del':''}" draggable="true" data-key="${key}" title="Drag to another port, or click to select and then click a port">${canDel?`<button class="cx" data-del="${key}" title="Delete this item from the configuration">✕</button>`:''}<b>${up?'→ Switch '+((it.swIdx||0)+1):(it.base||it.name)}</b><span>${w}</span></div>`;
+}
+function localChipHtml(it){
+  const f=it.far;
+  return `<div class="lchip" title="This switch's own uplink – always on its last free port"><b>↑ Uplink${f?' → '+f.at:''}</b><span>${f?f.port:'no free port at the far end'}</span></div>`;
+}
+function portHtml(slots, loc, sw){
+  return `<div class="ports">`+slots.map((s,i)=>{
+    const it=s.item;
+    const cls = (it ? (it.uplink?'up':'f') : '') + (it&&!it.uplink&&it.extPower?' ext':'') + (s.poe?'':' np') + (!it&&s.label?' mfree':'') + (s.bad?' bad':'');
+    return `<div class="port ${cls}" data-loc="${loc}" data-sw="${sw||0}" data-idx="${i}" ${s.bad?`title="${s.bad}"`:''}>${it&&!it.uplink?`<button class="px" data-unplug="${s.key}" title="Remove from this port (moves it to “Not connected”)">✕</button>`:''}<span class="pl">${s.label||(s.poe?'PoE':'Non-PoE')} ${s.label?'(port '+(i+1)+')':'port '+(i+1)}</span>${it?(it.local?localChipHtml(it):chipHtml(it,s.key)):'<span class="pl">free – drop here</span>'}${s.bad?`<span class="badtxt">⚠ ${s.bad}</span>`:''}</div>`;
+  }).join('')+`</div>`;
+}
+
+function removeSwitch(i){
+  const L=state.layout; if(!L) return;
+  const n=L.sws.length;
+  if(n<=1 || i<0 || i>=n) return;   // the last switch cannot be removed (use "Switch model: none" instead)
+  const newParents=[];
+  for(let j=0;j<n;j++){ if(j===i) continue; const p=parentOf(j,n); newParents.push(p==='dev'||p===i?'dev':(p>i?p-1:p)); }
+  if(state.manual){
+    const moved=L.sws[i].filter(k=>k&&!isUp(k)); L.sws.splice(i,1);
+    const ren=k=>{ if(!isUp(k)) return k; const x=Number(k.split(':')[1]); return x===i?null:(x>i?'uplink:'+(x-1):k); };
+    L.dev=L.dev.map(ren); L.sws=L.sws.map(a=>a.map(ren));
+    for(const k of moved){ let done=false; for(let si=0;si<L.sws.length&&!done;si++){ const f=L.sws[si].findIndex(x=>!x); if(f>=0){ L.sws[si][f]=k; done=true; } } if(!done) L.tray.push(k); }
+  }
+  state.swModel.splice(i,1);
+  { const nf={}; Object.keys(state.fold).forEach(k=>{ const m=/^sw(\d+)$/.exec(k); if(!m) nf[k]=state.fold[k]; else { const x=Number(m[1]); if(x<i) nf[k]=state.fold[k]; else if(x>i) nf['sw'+(x-1)]=state.fold[k]; } }); state.fold=nf; }
+  state.swParent=newParents;
+  setNSw(n-1);
+}
+function setNSw(v){
+  state.nSw = v==='auto' ? 'auto' : Math.max(1, Math.min(MAX_SW, Number(v)||1));
+  if(state.nSw!=='auto'){ state.swModel.length=Math.min(state.swModel.length,state.nSw); state.swParent.length=Math.min(state.swParent.length,state.nSw); }
+  $('swCount').value = String(state.nSw);
+  renderResult();
+}
+
+/* foldable sub-sections of the Result: device ports, every switch, breakdown */
+function secOpen(key, title, summary, extraBtns, bodyHtml){
+  const open=!state.fold[key];
+  return `<div class="rsec ${open?'':'folded'}" data-sec="${key}"><div class="dndhead rhead"><h3 data-foldh="${key}">${title}</h3><span class="fsum">${summary||''}</span><div class="hbtns">${extraBtns||''}<button type="button" class="fold" data-fold="${key}" aria-expanded="${open}" title="Fold / unfold this sub-section">${open?'Fold ▲':'Unfold ▼'}</button></div></div><div class="rsec-body">${bodyHtml}</div></div>`;
+}
+function toggleSec(key){ state.fold[key]=!state.fold[key]; renderResult(); }
+
+function renderResult(){
+  const c=calc(), el=$('result');
+  if(!c){ el.className='empty'; el.innerHTML='Select a video device to start.'; return; }
+  el.className='';
+  const {dev}=c, n=c.swInfo.length;
+  const names=[...new Set(c.swInfo.map(s=>s.sw.name))];
+  const verdicts={
+    ok:  c.hasSwitch ? ['✔','Configuration is consistent','PoE switch in the mix: <b>'+names.join('</b>, <b>')+'</b> – the load fits.']
+                     : ['✔','Onboard PoE is sufficient','No switch required for this configuration.'],
+    warn:['⚠','Add '+n+' PoE switches', 'One switch cannot carry the load – another switch is needed. Using: <b>'+names.join('</b>, <b>')+'</b>'],
+    err: ['✖','Configuration does not fit','See the points below.']
+  };
+  const v=verdicts[c.status];
+  let h=`<div class="verdict ${c.status}"><span class="ic">${v[0]}</span><div>${v[1]}<small>${v[2]}</small></div></div>`;
+  h+=`<div class="kpis">
+      <div class="kpi"><span>Total PoE reserved (class budget)</span><b>${fmt(c.totals.reserve)} W</b></div>
+      <div class="kpi"><span>Max. actual PoE draw</span><b>${fmt(c.totals.actual)} W</b></div>
+      <div class="kpi"><span>Powered by ${dev.name}</span><b>${fmt(c.devW)} W</b></div>
+      <div class="kpi"><span>Powered by switch${n>1?'es':''}</span><b>${c.hasSwitch?fmt(c.swW)+' W':'–'}</b></div>
+    </div>`;
+  h+=`<div class="tray ${c.tray.length?'has':''}" data-loc="tray"><span class="pl">Not connected – drop here to unplug</span>${c.tray.map(it=>chipHtml(it,it.key,true)).join('')}</div>`;
+  h+=barHtml(dev.name+' – onboard PoE budget', c.devW, c.onboardCap, fmt(c.devW)+' / '+fmt(c.onboardCap)+' W');
+
+  { let b='';
+    b+=`<p class="hint" style="margin-top:0">Drag an accessory onto any port to move it (or swap it with the one there). On touch screens: tap an accessory, then tap the target port. <span class="legend"><i></i> green = external power, no PoE drawn</span></p>`;
+    b+=portHtml(c.devSlots,'dev',0);
+    if(dev.manualPort!==undefined) b+=`<p class="hint">The ${dev.manualLabel} (port ${dev.manualPort+1}) is never filled automatically – nothing is placed on it unless you drag a switch link (“→ Switch n”) or an accessory onto it.</p>`;
+    h+=secOpen('dev', dev.name+' – accessory ports', c.devSlots.filter(x=>x.item).length+'/'+c.devSlots.length+' ports · '+fmt(c.devW)+' W', state.manual?'<button class="reset" id="resetLayout">↺ Reset to automatic</button>':'', b); }
+
+  c.swInfo.forEach((s,i)=>{
+    const sw=s.sw;
+    const mopts=`<option value="auto" ${s.overridden?'':'selected'}>Auto – ${s.recommended.name.replace('Catalyst ','')}</option>`+SWITCHES.map(m=>`<option value="${m.id}" ${s.overridden&&m.id===sw.id?'selected':''}>${m.name.replace('Catalyst ','')} · ${m.ports}p · ${m.budget} W</option>`).join('');
+    const canParent=k=>{ let cur=k, st=0; while(st<=n){ if(cur===i) return false; if(cur==='dev') return true; cur=c.parents[cur]; st++; } return false; };
+    let popts=`<option value="dev" ${s.parent==='dev'?'selected':''}>${dev.name} – accessory port</option>`;
+    for(let k=0;k<n;k++) if(k!==i && canParent(k)){ const free=c.swInfo[k].slots.some(x=>!x.item); const dis=(s.parent!==k&&!free); popts+=`<option value="${k}" ${s.parent===k?'selected':''} ${dis?'disabled':''}>Switch ${k+1}${dis?' (no free port)':' – uses a free port'}</option>`; }
+    let b='';
+    b+=`<div class="swctl"><label>Model <select data-swmodel="${i}">${mopts}</select></label><label>Connected to <select data-swparent="${i}">${popts}</select></label></div>`;
+    b+=barHtml('PoE budget', s.w, sw.budget, fmt(s.w)+' / '+sw.budget+' W');
+    b+=barHtml('Ports', s.used, sw.ports, s.used+' / '+sw.ports+' ports');
+    b+=portHtml(s.slots,'sw',i);
+    const baseTxt = sw.base ? `${sw.base[0]}–${sw.base[1]} W` : 'n/a';
+    const mains = sw.base ? ` Estimated mains draw: ~${fmt(sw.base[0]+s.actualW)}–${fmt(sw.base[1]+s.actualW)} W (switch base draw ${baseTxt} + ${fmt(s.actualW)} W PoE load at max actual draw).` : '';
+    b+=`<div class="note i">${sw.ports} × PoE+ ports, 30 W each · PoE budget <b>${sw.budget} W</b> (${sw.psuText}) · up to <b>${sw.sim}</b> ports at 30 W at the same time${sw.fanless?' · fanless':''}.${sw.note?' '+sw.note+'.':''}${mains}<br>${s.far&&s.localIdx>=0?`<b>Uplink:</b> ${s.label} PoE port ${s.localIdx+1} ↔ ${s.far.at}, ${s.far.port}.`:`<b>Uplink:</b> no free port ${s.localIdx<0?'on this switch':'on the far end'} for the uplink.`} Load: ${fmt(s.w)} W reserved of ${sw.budget} W (${fmt(s.actualW)} W max actual draw).</div>`;
+    if(sw.variant==='upgraded' && s.w>sw.baseBudget) b+=`<div class="note i"><b>Upgraded PSU needed (${s.label}):</b> the load (${fmt(s.w)} W) is above the default ${sw.baseBudget} W budget, so a second PSU (${sw.psuText}) is required. With both PSUs in use there is no PSU redundancy – if one fails, lower-priority PoE ports will shed power.</div>`;
+    h+=secOpen('sw'+i, s.label+' – PoE ports', s.used+'/'+sw.ports+' ports · '+fmt(s.w)+'/'+sw.budget+' W', n>1?`<button class="reset" data-rmsw="${i}">✕ Remove</button>`:'', b);
+  });
+  if(c.hasSwitch){
+    if(c.needMulti) h+=`<div class="note w">Cisco's guide describes <b>one</b> switch per Room Device. Several chained switches share the same accessory network – confirm the design (uplinks, VLANs, latency for audio-over-IP) with your network team.</div>`;
+    if(n<MAX_SW) h+=`<button class="reset addbtn" id="addSwitch">＋ Add another switch</button>`;
+  } else if(!forcedNone()){
+    h+=`<div class="addsw" data-loc="sw" data-sw="0" data-idx="first">＋ Drop an accessory here to connect it through a PoE switch</div>`;
+  }
+
+  for(const p of c.problems) h+=`<div class="note e">${p}</div>`;
+  if(state.mode==='actual') h+=`<div class="note i">“Max. actual draw” basis: a PoE switch still reserves the full class budget per device, so it may refuse devices this basis says fit. Use “class budget” for ordering.</div>`;
+
+  let bt=`<table><tr><th>Device</th><th>Connected to</th><th class="n">Class</th><th class="n">Max</th></tr>`;
+  const where={}; c.L.dev.forEach(k=>{ if(k) where[k]=dev.name; });
+  c.L.sws.forEach((a,si)=>a.forEach(k=>{ if(k) where[k]=c.swInfo[si].sw.name.replace('Catalyst ','')+(n>1?' (Switch '+(si+1)+')':''); }));
+  for(const it of c.items){
+    const cl = it.poe ? fmt(it.reserve)+' W' : '–';
+    const mx = it.poe ? fmt(it.actual)+' W' : (it.extPower?'ext. PSU':'–');
+    bt+=`<tr><td>${it.name}</td><td>${where[it.key]||'not connected'}</td><td class="n">${cl}</td><td class="n">${mx}</td></tr>`;
+  }
+  bt+=`<tr><th>Total PoE</th><th></th><th class="n">${fmt(c.totals.reserve)} W</th><th class="n">${fmt(c.totals.actual)} W</th></tr></table>`;
+  h+=secOpen('breakdown', 'Breakdown by device', c.items.length+' item'+(c.items.length===1?'':'s')+' · '+fmt(c.totals.reserve)+' W reserved', '', bt);
+  el.innerHTML=h;
+  const rb=$('resetLayout'); if(rb) rb.onclick=()=>{ state.manual=false; state.sel=null; renderResult(); };
+  const ab=$('addSwitch'); if(ab) ab.onclick=()=>setNSw(n+1);
+  el.querySelectorAll('[data-rmsw]').forEach(b=>b.onclick=()=>removeSwitch(Number(b.dataset.rmsw)));
+  el.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>toggleSec(b.dataset.fold));
+  el.querySelectorAll('[data-foldh]').forEach(h3=>h3.onclick=()=>toggleSec(h3.dataset.foldh));
+  renderDsPanel(c);
+  el.querySelectorAll('[data-swmodel]').forEach(x=>x.onchange=()=>{ state.swModel[Number(x.dataset.swmodel)]=x.value; renderResult(); });
+  el.querySelectorAll('[data-swparent]').forEach(x=>x.onchange=()=>setSwitchParent(Number(x.dataset.swparent), x.value==='dev'?'dev':Number(x.value)));
+}
+
+/* popup message (window.alert) */
+const notify = msg => { try{ if(typeof window!=='undefined' && typeof window.alert==='function') window.alert(msg); }catch(e){} };
+
+/* "Connected to" of a switch. Choosing the video device needs a free accessory port (the last one is tried first,
+   then counting backwards); if there is none a popup tells the user and nothing changes. */
+function setSwitchParent(i, v){
+  const c=calc(); if(!c) return false;
+  const dev=c.dev;
+  if(v==='dev' && c.parents[i]!=='dev' && !c.devSlots.some((x,ix)=>!x.item && ix!==dev.manualPort)){
+    notify('No ports on '+dev.name+' are available. Please check manually.');
+    renderResult();            // puts the dropdown back to the previous connection
+    return false;
+  }
+  state.swParent[i]=v;
+  renderResult();
+  return true;
+}
+
+/* delete an accessory (from the "Not connected" area) – removes it from the configuration */
+function deleteItem(key){
+  const m=/^(.*)#(\d+)$/.exec(String(key)); if(!m) return false;
+  const prefix=m[1], idx=Number(m[2]);
+  if(prefix==='bundle') return false;                  // standard bundle components stay
+  if(prefix.startsWith('cust')){
+    const cu=state.custom.find(x=>'cust'+x.id===prefix);
+    if(!cu || !(cu.qty>0)) return false;
+    cu.qty--;
+  } else {
+    if(!(state.qty[prefix]>0)) return false;
+    state.qty[prefix]--;
+  }
+  // renumber the remaining items of this kind so the layout keeps every other port exactly as it was
+  const L=state.layout;
+  if(L){
+    const ren=k=>{
+      if(typeof k!=='string') return k;
+      const mm=/^(.*)#(\d+)$/.exec(k);
+      if(!mm || mm[1]!==prefix) return k;
+      const n=Number(mm[2]);
+      return n===idx ? null : (n>idx ? prefix+'#'+(n-1) : k);
+    };
+    L.dev=L.dev.map(ren); L.sws=L.sws.map(a=>a.map(ren)); L.tray=L.tray.map(ren).filter(Boolean);
+  }
+  if(state.sel===key) state.sel=null;
+  renderAcc(); renderResult();
+  return true;
+}
+
+/* ---- drag & drop / click-to-move on the port diagrams ---- */
+let dragKey=null;
+
+/* the hand box next to an accessory: add one more of it (or take one that is "not connected") and plug it into the chosen port */
+function placeNew(src, loc, sw, idx){
+  const dev=state.dev; if(!dev) return false;
+  const isCust = String(src).startsWith('cust:');
+  const id = isCust ? Number(String(src).slice(5)) : src;
+  const prefix = isCust ? 'cust'+id : id;
+  const c0=calc(); if(!c0) return false;
+  let key = c0.L.tray.find(k=>k.startsWith(prefix+'#'));                      // an unplugged one comes first
+  if(!key){
+    if(isCust){
+      const cu=state.custom.find(x=>x.id===id); if(!cu) return false;
+      if(cu.qty>=16){ notify('The maximum number (16) of this 3rd-party device is reached.'); state.sel=null; renderAcc(); return false; }
+      key='cust'+id+'#'+cu.qty; cu.qty++;
+    } else {
+      if(accRoom(id)<=0){ notify('The maximum number of "'+accById[id].name+'" for the '+dev.name+' is reached.'); state.sel=null; renderAcc(); return false; }
+      key=id+'#'+(state.qty[id]||0); state.qty[id]=(state.qty[id]||0)+1;
+    }
+    calc();                                                                  // the new item gets an automatic spot first ...
+  }
+  moveItem(key, loc, sw, idx);                                               // ... and is then moved to the chosen port
+  state.sel=null;
+  renderAcc(); renderResult();
+  return true;
+}
+const dropOn = (k, loc, sw, idx) => String(k).startsWith('acc:') ? placeNew(String(k).slice(4), loc, sw, idx) : moveItem(k, loc, sw, idx);
+
+function moveItem(key, loc, sw, idx){
+  const L=state.layout; if(!L) return;
+  sw=Number(sw)||0;
+  const arrOf=(l,s)=> l==='dev'?L.dev : l==='sw'?L.sws[s] : L.tray;
+  const find=k=>{
+    let i=L.dev.indexOf(k); if(i>=0) return {loc:'dev',sw:0,idx:i};
+    for(let s=0;s<L.sws.length;s++){ i=L.sws[s].indexOf(k); if(i>=0) return {loc:'sw',sw:s,idx:i}; }
+    return {loc:'tray',sw:0,idx:L.tray.indexOf(k)};
+  };
+  const from=find(key);
+  if(loc==='sw' && !L.sws[sw]){ if(L.sws.length===sw) L.sws.push(emptySw()); else return; }
+  if(loc==='sw' && idx==='first'){ idx=L.sws[sw].findIndex(k=>!k); if(idx<0) return; }
+  idx=Number(idx);
+  if(from.loc===loc && from.sw===sw && from.idx===idx) return;
+  let newParent=null;
+  if(isUp(key)){
+    if(loc==='tray') return;
+    const j=Number(key.split(':')[1]), nn=L.sws.length;
+    newParent = loc==='dev' ? 'dev' : sw;
+    if(newParent===j) return;
+    if(newParent!=='dev'){ let cur=newParent, st=0; while(cur!=='dev' && st<=nn){ if(cur===j) return; cur=parentOf(cur,nn); st++; } }
+  }
+  const dst=arrOf(loc,sw), src=arrOf(from.loc,from.sw);
+  if(loc!=='tray' && idx>=dst.length) return;
+  const occupant = loc==='tray' ? null : dst[idx];
+  const takeOut=()=>{ if(from.loc==='tray') L.tray.splice(from.idx,1); else src[from.idx]=null; };
+  if(isUp(occupant) && !(from.loc===loc && from.sw===sw)){
+    // a switch link cannot be swapped into another container – push it to a free port next to it
+    const f=dst.findIndex((k,i)=>!k && i!==idx);
+    if(f<0) return;
+    dst[f]=occupant; takeOut(); dst[idx]=key;
+    state.manual=true; state.sel=null; renderResult(); return;
+  }
+  takeOut();
+  if(newParent!==null){ const j=Number(key.split(':')[1]); state.swParent[j]=newParent; }
+  if(loc==='tray') L.tray.push(key);
+  else {
+    dst[idx]=key;
+    if(occupant){ if(from.loc==='tray') L.tray.push(occupant); else src[from.idx]=occupant; }
+  }
+  state.manual=true; state.sel=null; renderResult();
+}
+(function(){
+  const R=$('result');
+  const clearOver=()=>R.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+  R.addEventListener('dragstart',e=>{ const c=e.target.closest('.chip'); if(!c) return; dragKey=c.dataset.key; e.dataTransfer.setData('text/plain',dragKey); e.dataTransfer.effectAllowed='move'; setTimeout(()=>c.classList.add('drag'),0); });
+  R.addEventListener('dragend',()=>{ dragKey=null; clearOver(); R.querySelectorAll('.drag').forEach(x=>x.classList.remove('drag')); });
+  R.addEventListener('dragover',e=>{ const z=e.target.closest('[data-loc]'); if(z&&dragKey){ e.preventDefault(); if(!z.classList.contains('over')){ clearOver(); z.classList.add('over'); } } });
+  R.addEventListener('drop',e=>{ const z=e.target.closest('[data-loc]'); if(z&&dragKey){ e.preventDefault(); const k=dragKey; dragKey=null; clearOver(); dropOn(k,z.dataset.loc,z.dataset.sw,z.dataset.idx); } });
+  // hand boxes in step 2
+  const A=$('accList');
+  A.addEventListener('dragstart',e=>{ const h=e.target.closest('.dragbox'); if(!h) return; dragKey='acc:'+h.dataset.drag; e.dataTransfer.setData('text/plain',dragKey); e.dataTransfer.effectAllowed='copy'; });
+  A.addEventListener('dragend',()=>{ dragKey=null; clearOver(); });
+  A.addEventListener('click',e=>{ const h=e.target.closest('.dragbox'); if(!h) return;
+    const k='acc:'+h.dataset.drag; state.sel = state.sel===k ? null : k;
+    A.querySelectorAll('.dragbox').forEach(x=>x.classList.toggle('sel', 'acc:'+x.dataset.drag===state.sel));
+    renderResult(); });
+  R.addEventListener('click',e=>{
+    const un=e.target.closest('[data-unplug]');
+    if(un){ moveItem(un.dataset.unplug,'tray'); return; }
+    const dl=e.target.closest('[data-del]');
+    if(dl){ deleteItem(dl.dataset.del); return; }
+    if(e.target.closest('button')) return;
+    const chip=e.target.closest('.chip'), zone=e.target.closest('[data-loc]');
+    if(!chip && !zone) return;
+    if(!state.sel){ if(chip){ state.sel=chip.dataset.key; renderResult(); } return; }
+    if(chip && chip.dataset.key===state.sel){ state.sel=null; renderResult(); return; }
+    if(zone) dropOn(state.sel, zone.dataset.loc, zone.dataset.sw, zone.dataset.idx);
+  });
+})();
+
+/* ---------------------------------------------------------------- PRINT SUMMARY */
+const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const portName = (s,i) => s.label ? `${s.label} (port ${i+1})` : `${s.poe?'PoE':'Non-PoE'} port ${i+1}`;
+
+/* suggestions and warnings for the printed document */
+function collectNotes(c){
+  const N=[], dev=c.dev, n=c.swInfo.length;
+  c.problems.forEach(p=>N.push({t:'err',x:p}));
+  if(!c.problems.length){
+    if(!c.hasSwitch) N.push({t:'ok',x:`The onboard PoE of the ${dev.name} is sufficient – no PoE switch is required.`});
+    else N.push({t:'info',x:`A PoE switch is required: ${c.swInfo.map(s=>s.label+' = '+s.sw.name).join('; ')}.`});
+  }
+  c.swInfo.forEach(s=>{
+    if(s.sw.variant==='upgraded' && s.w>s.sw.baseBudget) N.push({t:'info',x:`${s.label}: the load (${fmt(s.w)} W) is above the default ${s.sw.baseBudget} W budget, so a second PSU (${s.sw.psuText}) is required. With both PSUs in use there is no PSU redundancy – if one fails, lower-priority PoE ports will shed power.`});
+    if(s.overridden && s.recommended.id!==s.sw.id) N.push({t:'info',x:`${s.label}: model selected manually (${s.sw.name}); the automatic recommendation would be ${s.recommended.name}.`});
+  });
+  if(c.needMulti) N.push({t:'warn',x:'Cisco\'s guide describes one switch per Room Device. Several (chained) switches share the same accessory network – confirm the design (uplinks, VLANs, latency for audio over IP) with your network team.'});
+  if(dev.manualPort!==undefined && c.L.dev[dev.manualPort]) N.push({t:'info',x:`The ${dev.manualLabel} (port ${dev.manualPort+1}) of the ${dev.name} was assigned manually.`});
+  const has=id=>c.items.some(i=>i.id===id);
+  if(has('cmic')) N.push({t:'info',x:'Ceiling Microphone Pro: the datasheet states Class 2 with avg. 3.5 W / max. 4.5 W, the Catalyst guide Class 3 with up to 11 W. The conservative guide values are used.'});
+  if(has('cspk')) N.push({t:'info',x:'Ceiling Loudspeaker Pro: PoE+ Class 4 (30 W budget, typical 15 W, rated 24 W) from its datasheet – it is not listed in the Catalyst guide table.'});
+  if(has('cust')) N.push({t:'info',x:'3rd-party devices: class and maximum draw were entered manually – please verify them with the vendor datasheet.'});
+  c.items.filter(i=>i.extPower && ['ptz4k','vptz'].includes(i.id)).forEach(i=>N.push({t:'info',x:`${i.name} is powered by its own PSU / injector – it is not part of the PoE budget (a 30 W injector such as AIR-PWRINJ6 is supported).`}));
+  if(state.mode==='actual') N.push({t:'info',x:'Planning basis is “max. actual draw”. A PoE switch still reserves the full class budget per device, so it may refuse devices that this basis says fit. Use the class budget for ordering.'});
+  N.push({t:'info',x:'Switches and the video device reserve the full PoE class budget per connected device, regardless of its actual consumption – use the “reserved” values for sizing.'});
+  return N;
+}
+
+/* small connection schematic (SVG) with port names */
+function schematicSvg(c, where){
+  // all boxes are stacked under each other; every switch uplink is a coloured cable that runs down a lane on the right
+  const CW=132, CH=44, GAP=6, PAD=10, HEAD=30, BOXGAP=28, LANE=14;
+  const PAL=['#c77700','#7c3aed','#0e7490','#be123c','#4d7c0f','#a16207'];
+  const trunc=(t,m)=>t.length>m?t.slice(0,m-1)+'…':t;
+  const dev=c.dev, n=c.swInfo.length;
+  const mkAcc=(s,i)=>{ const it=s.item; return { port:portName(s,i), name:it.base||it.name, kind:it.extPower?'ext':'poe', w:it.poe?fmt(need(it))+' W':'ext. power' }; };
+  const mkFar=(s,i)=>{ const it=s.item, t=it.swIdx; return { type:'far', target:t, port:portName(s,i), name:`→ Switch ${t+1}`, w:it.localPort?`Switch ${t+1} · port ${it.localPort}`:'Switch '+(t+1), color:PAL[t%PAL.length] }; };
+  const boxes=[];
+  // video device
+  { const cells=[], ups=[]; let free=0;
+    c.devSlots.forEach((s,i)=>{ if(!s.item) free++; else if(s.item.uplink) ups.push(mkFar(s,i)); else cells.push(mkAcc(s,i)); });
+    boxes.push({ id:'dev', title:dev.name, sub:`PoE ${fmt(c.devW)} / ${fmt(c.onboardCap)} W`, cells, ups, free }); }
+  // switches, in cabling order (a switch always sits below the device / switch it is plugged into)
+  const order=[], seen=new Set();
+  const visit=(par)=>{ for(let k=0;k<n;k++) if(!seen.has(k) && c.swInfo[k].parent===par){ seen.add(k); order.push(k); visit(k); } };
+  visit('dev'); for(let k=0;k<n;k++) if(!seen.has(k)){ seen.add(k); order.push(k); }
+  for(const k of order){
+    const si=c.swInfo[k], cells=[], ups=[]; let free=0;
+    if(si.localIdx>=0){
+      const f=si.far;
+      ups.push({ type:'local', target:k, port:`PoE port ${si.localIdx+1}`, name:'↑ Uplink', w:f?`${f.at} · ${f.port}`:'no free port at far end', color:PAL[k%PAL.length] });
+    }
+    si.slots.forEach((s,i)=>{ if(s.local) return; if(!s.item) free++; else if(s.item.uplink) ups.push(mkFar(s,i)); else cells.push(mkAcc(s,i)); });
+    boxes.push({ id:'sw'+k, title:`${si.label} – ${si.sw.name.replace('Catalyst ','')}`, sub:`PoE ${fmt(si.w)} / ${si.sw.budget} W · ${si.used}/${si.sw.ports} ports`, cells, ups, free, k });
+  }
+  const hasUps=boxes.some(b=>b.ups.length);
+  boxes.forEach(b=>{
+    b.cols = b.cells.length>9 ? 4 : 3;
+    b.rowsN = Math.max(1, Math.ceil(b.cells.length/b.cols), b.ups.length);
+  });
+  const cols=Math.max(...boxes.map(b=>b.cols));
+  const BW=Math.max(190, PAD+cols*(CW+GAP)-GAP+(hasUps?16+CW:0)+PAD);
+  let y=10;
+  boxes.forEach(b=>{ b.x=10; b.y=y; b.w=BW; b.h=HEAD+PAD/2+b.rowsN*(CH+GAP)-GAP+(b.free?16:0)+PAD; y+=b.h+BOXGAP; });
+  const H=y-BOXGAP+10;
+  const upX=b=>b.x+b.w-PAD-CW, upY=(b,i)=>b.y+HEAD+PAD/2+i*(CH+GAP);
+  const byId=Object.fromEntries(boxes.map(b=>[b.id,b]));
+  // cables
+  const cables=[]; boxes.forEach(b=>b.ups.forEach((u,i)=>{ if(u.type==='far'){ const t=byId['sw'+u.target]; if(t) cables.push({ a:b, ai:i, t, color:u.color, k:u.target }); } }));
+  const totalW=10+BW+(cables.length+1)*LANE+14;
+  let g='';
+  cables.forEach((cb,li)=>{
+    const lx=cb.a.x+cb.a.w+10+li*LANE;
+    const y1=upY(cb.a,cb.ai)+CH/2, y2=upY(cb.t,0)+CH/2;
+    const x1=upX(cb.a)+CW, x2=upX(cb.t)+CW;
+    g+=`<path d="M${x1} ${y1} H${lx} V${y2} H${x2+1}" fill="none" stroke="${cb.color}" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah${cb.k%PAL.length})"/>`;
+  });
+  boxes.forEach(b=>{
+    g+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" fill="#f7fafc" stroke="#0b2a4a" stroke-width="1.3"/>`;
+    g+=`<text x="${b.x+PAD}" y="${b.y+14}" font-size="11" font-weight="700" fill="#0b2a4a">${esc(b.title)}</text>`;
+    g+=`<text x="${b.x+PAD}" y="${b.y+25}" font-size="8.5" fill="#64748b">${esc(b.sub)}</text>`;
+    const cell=(x,yy,st,l1,l2,l3,sw)=>{
+      g+=`<rect x="${x}" y="${yy}" width="${CW}" height="${CH}" rx="5" fill="${st[0]}" stroke="${st[1]}" stroke-width="${sw||1.2}"/>`;
+      g+=`<text x="${x+5}" y="${yy+11}" font-size="7.5" fill="#64748b">${esc(trunc(l1,26))}</text>`;
+      g+=`<text x="${x+5}" y="${yy+25}" font-size="9" font-weight="700" fill="#1b2b3c">${esc(trunc(l2,23))}</text>`;
+      g+=`<text x="${x+5}" y="${yy+37}" font-size="8" fill="#334155">${esc(trunc(l3,28))}</text>`;
+    };
+    b.cells.forEach((ce,i)=>{
+      const col=i%b.cols, rw=Math.floor(i/b.cols);
+      cell(b.x+PAD+col*(CW+GAP), b.y+HEAD+PAD/2+rw*(CH+GAP), {poe:['#eaf7fd','#049fd9'],ext:['#d6f3df','#1a9d55']}[ce.kind], ce.port, ce.name, ce.w);
+    });
+    b.ups.forEach((u,i)=>cell(upX(b), upY(b,i), ['#fff4e0',u.color], u.port, u.name, u.w, 2));
+    if(b.free) g+=`<text x="${b.x+PAD}" y="${b.y+b.h-PAD+2}" font-size="8" fill="#94a3b8">+ ${b.free} free port${b.free>1?'s':''}</text>`;
+  });
+  const defs=`<defs>${PAL.map((col,i)=>`<marker id="ah${i}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="${col}"/></marker>`).join('')}</defs>`;
+  const leg=`<g font-size="8.5" fill="#334155"><rect x="10" y="${H+6}" width="10" height="10" rx="2" fill="#eaf7fd" stroke="#049fd9"/><text x="24" y="${H+15}">PoE-powered</text><rect x="100" y="${H+6}" width="10" height="10" rx="2" fill="#d6f3df" stroke="#1a9d55"/><text x="114" y="${H+15}">external power (no PoE)</text><rect x="240" y="${H+6}" width="10" height="10" rx="2" fill="#fff4e0" stroke="#c77700" stroke-width="2"/><text x="254" y="${H+15}">uplink (one colour per cable, plugged into the cell with the same colour)</text></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.max(totalW,340)} ${H+24}" width="100%" font-family="Segoe UI, Arial, sans-serif">${defs}${g}${leg}</svg>`;
+}
+
+/* ---- datasheet library: direct PDF files on cisco.com (public datasheets only – the Catalyst guide is Cisco Confidential and is not listed) ---- */
+const DATASHEETS = {
+  bar:    [{ t:'Cisco Room Bar Data Sheet',                                 u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.pdf' }],
+  barpro: [{ t:'Cisco Room Bar Pro Data Sheet',                             u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/room-bar-pro-ds.pdf' }],
+  bpg2:   [{ t:'Cisco Board Pro G2 Datasheet',                              u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-board/board-pro-g2-ds.pdf' }],
+  bpg3:   [{ t:'Cisco Board Pro G3 Datasheet',                              u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-board/board-pro-g3-ds.pdf' }],
+  pro:    [{ t:'Cisco Room Kit Pro Data Sheet',                             u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/datasheet-c78-741052.pdf' }],
+  prog2:  [{ t:'Cisco Room Kit Pro G2 for Large Room Video Conferencing Data Sheet', u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/room-kit-pro-g2-ds.pdf' }],
+  eq:     [{ t:'Cisco Room Kit EQ Data Sheet',                              u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/spark-room-kit-series/room-kit-eq-ds.pdf' }],
+  eqx:    [{ t:'Cisco Room Kit EQX Data Sheet',                             u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/spark-room-kit-series/room-kit-eqx-ds.pdf' }],
+  navt:   [{ t:'Cisco Room Navigator for Table Data Sheet',                 u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/datasheet-c78-744227.pdf' }],
+  navw:   [{ t:'Cisco Room Navigator for Wall Data Sheet',                  u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/datasheet-c78-744228.pdf' }],
+  tmic:   [{ t:'Cisco Table Microphone Pro Data Sheet',                     u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/collaboration-peripherals/table-microphone-pro-ds.pdf' }],
+  cmic:   [{ t:'Cisco Ceiling Microphone Pro Data Sheet',                   u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/collaboration-peripherals/ceiling-microphone-pro-ds.pdf' }],
+  cspk:   [{ t:'Cisco Ceiling Speaker Pro Data Sheet',                      u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/collaboration-peripherals/ceiling-speaker-pro-ds.pdf' }],
+  ptz4k:  [{ t:'Webex PTZ 4K Camera Data Sheet',                            u:'https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/collaboration-peripherals/webex-ptz-4k-camera-ds.pdf' }]
+};
+const dsShort = u => u;   // full address, so the printed copy shows where the PDF is
+
+/* datasheets that belong to the components of the current configuration */
+function datasheetsFor(c){
+  const list=[], missing=[];
+  const add=(label,key)=>{
+    const ds=DATASHEETS[key];
+    if(!ds){ if(!missing.includes(label)) missing.push(label); return; }
+    for(const d of ds){
+      let e=list.find(x=>x.u===d.u);
+      if(!e){ e={ t:d.t, u:d.u, parts:[] }; list.push(e); }
+      if(!e.parts.includes(label)) e.parts.push(label);
+    }
+  };
+  add(c.dev.name, c.dev.id);
+  const done=new Set();
+  for(const it of c.items){
+    if(it.id==='cust'){ if(!done.has('cust')){ done.add('cust'); missing.push('3rd-party devices (use the vendor datasheet)'); } continue; }
+    if(it.id==='bundle'){ if(!missing.includes(it.base)) missing.push(it.base); continue; }
+    if(done.has(it.id)) continue;
+    done.add(it.id);
+    add(it.base, it.id);
+  }
+  c.swInfo.forEach(s=>{ if(!missing.includes(s.sw.name)) missing.push(s.sw.name); });
+  return { list, missing };
+}
+function renderDsPanel(c){
+  const p=$('dsPanel'); if(!p) return;
+  if(!c){ p.innerHTML=''; return; }
+  const d=datasheetsFor(c);
+  p.innerHTML = `<b>Datasheets for this configuration</b> (${d.list.length}):<ul>`
+    + d.list.map(e=>`<li><a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a> <small>· for ${esc(e.parts.join(', '))}</small></li>`).join('')
+    + `</ul>` + (d.missing.length ? `<small>No datasheet link available for: ${esc(d.missing.join(', '))}.</small>` : '');
+}
+
+/* ---- Connection drawing (EasySchematic style): boxes with port dots, colour-coded cables with IDs, cable schedule ---- */
+function wiringDiagram(c){
+  const PAL=['#c77700','#7c3aed','#0e7490','#be123c','#4d7c0f','#a16207'];
+  const POE_COL='#049fd9', EXT_COL='#1a9d55', FREE_COL='#cbd5e1', INK='#0b2a4a';
+  const RH=18, M=14, HEADH=34, LABW=150;   // LABW = width reserved for the text on a cable
+  const trunc=(t,m)=>{ t=String(t); return t.length>m?t.slice(0,m-1)+'…':t; };
+  const mk=(kind,title,sub,w)=>({ kind, title, sub, w, rows:[], free:0, bar:null, x:0, y:0, h:0, col:0, head:(kind==='acc'?22:HEADH) });
+  const addRow=(n,r)=>{ n.rows.push(r); return r; };
+  const schedule=[];
+  const dev=c.dev;
+
+  // ---- nodes
+  const devN=mk('dev', dev.name, 'Video device · PoE '+fmt(c.devW)+' / '+fmt(c.onboardCap)+' W', 220);
+  devN.bar={ used:c.devW, cap:c.onboardCap }; devN.short=dev.name;
+  const swN=c.swInfo.map(si=>mk('sw', `${si.label} – ${si.sw.name.replace('Catalyst ','')}`, `PoE ${fmt(si.w)} / ${si.sw.budget} W · ${si.used}/${si.sw.ports} ports`, 230));
+  swN.forEach((n,k)=>{ const si=c.swInfo[k]; n.bar={ used:si.w, cap:si.sw.budget }; n.short=si.label; });
+
+  const accNode=(it)=>{
+    const n=mk('acc', it.base||it.name, '', 190);
+    if(it.poe){ addRow(n,{ side:'l', text:'Network · '+trunc((it.clsText||'PoE').replace(/^PoE · /,''),22), note:fmt(need(it))+' W', color:POE_COL }); }
+    else { addRow(n,{ side:'l', text:'Network', note:'no PoE draw', color:EXT_COL }); addRow(n,{ side:'l', text:'AC power · own PSU', note:'external', color:EXT_COL, noCable:true, dim:true }); }
+    n.short=it.base||it.name; return n;
+  };
+  const link=(owner, row, child, childRow, cable)=>{ row.child=child; row.childRow=childRow; row.cable=cable; child.parentNode=owner; };
+
+  // video device rows
+  c.devSlots.forEach((s,i)=>{
+    const lab = s.label ? `${s.label.replace(/\s*port$/i,'')} (${i+1})` : `${s.poe?'PoE':'Non-PoE'} ${i+1}`;
+    const it=s.item;
+    if(!it){ addRow(devN,{ side:'r', text:lab, note:'free', color:FREE_COL, dim:true }); return; }
+    if(it.uplink){
+      const t=it.swIdx, r=addRow(devN,{ side:'r', text:lab, note:'→ Switch '+(t+1), color:PAL[t%PAL.length] });
+      r.pending={ type:'sw', t };
+    } else {
+      const r=addRow(devN,{ side:'r', text:lab, note:it.poe?fmt(need(it))+' W':'ext. PSU', color:it.poe?POE_COL:EXT_COL });
+      const a=accNode(it); link(devN, r, a, 0, { color:it.poe?POE_COL:EXT_COL, w:it.poe?fmt(need(it))+' W':'no PoE', type:it.poe?'Ethernet (PoE)':'Ethernet (own power)', lab:it.poe?'Ethernet PoE, '+fmt(need(it))+' W':'Ethernet, own power' });
+    }
+  });
+  // switch rows
+  c.swInfo.forEach((si,k)=>{
+    const n=swN[k];
+    if(si.localIdx>=0) addRow(n,{ side:'l', text:`Uplink (port ${si.localIdx+1})`, note:'', color:PAL[k%PAL.length], uplinkIn:true });
+    else addRow(n,{ side:'l', text:'Uplink – no free port', note:'', color:'#dc2626', uplinkIn:true });
+    si.slots.forEach((s,i)=>{
+      if(s.local) return;
+      const it=s.item;
+      if(!it){ n.free++; return; }
+      const lab=`PoE ${i+1}`;
+      if(it.uplink){
+        const t=it.swIdx, r=addRow(n,{ side:'r', text:lab, note:'→ Switch '+(t+1), color:PAL[t%PAL.length] });
+        r.pending={ type:'sw', t };
+      } else {
+        const r=addRow(n,{ side:'r', text:lab, note:it.poe?fmt(need(it))+' W':'ext. PSU', color:it.poe?POE_COL:EXT_COL });
+        const a=accNode(it); link(n, r, a, 0, { color:it.poe?POE_COL:EXT_COL, w:it.poe?fmt(need(it))+' W':'no PoE', type:it.poe?'Ethernet (PoE)':'Ethernet (own power)', lab:it.poe?'Ethernet PoE, '+fmt(need(it))+' W':'Ethernet, own power' });
+      }
+    });
+  });
+  // resolve switch links
+  const resolve=(n)=>n.rows.forEach(r=>{ if(r.pending){ const t=swN[r.pending.t]; if(t&&!t.parentNode){ link(n, r, t, 0, { color:PAL[r.pending.t%PAL.length], w:'uplink', type:'Ethernet (uplink)', lab:'Ethernet uplink', uplink:true }); } r.pending=null; } });
+  resolve(devN); swN.forEach(resolve);
+  // ---- layout
+  const nodeH=n=>n.head+(n.bar?8:0)+4+n.rows.length*RH+(n.free?RH:0)+4;
+  const rowOff=(n,i)=>n.head+(n.bar?8:0)+4+i*RH+RH/2;
+  const nextY=[];
+  const place=(n,desired,col)=>{
+    n.col=col; n.h=nodeH(n);
+    const y=Math.max(desired, nextY[col]||M);
+    n.y=y; nextY[col]=y+n.h+10;
+    n.rows.forEach((r,i)=>{ if(r.child && !r.child.placed){ r.child.placed=true; r.child.parentNode=n; place(r.child, n.y+rowOff(n,i)-rowOff(r.child,r.childRow||0), col+1); } });
+  };
+  devN.placed=true; place(devN, M, 0);
+  // switches that cannot be reached from the video device (connection loop) are still drawn, in column 1, with their accessories
+  const orphans=[]; swN.forEach(o=>{ if(!o.placed){ o.placed=true; o.parentNode=null; orphans.push(o); place(o, M, 1); } });
+  const all=[]; const collect=n=>{ all.push(n); n.rows.forEach(r=>{ if(r.child && r.child.parentNode===n) collect(r.child); }); };
+  collect(devN); orphans.forEach(collect);
+  const nCols=Math.max(...all.map(n=>n.col))+1;
+  const colW=[]; all.forEach(n=>colW[n.col]=Math.max(colW[n.col]||0,n.w));
+  // the gap between two columns holds the cable lanes plus room for the "from → to (cable)" text on the cables
+  const lanesOf=n=>n.rows.filter(r=>r.child && r.child.parentNode===n && !r.noCable).length;
+  const colGap=[]; all.forEach(n=>{ colGap[n.col]=Math.max(colGap[n.col]||0, 16+7*lanesOf(n)+8+LABW+48); });
+  const colX=[]; let xx=M; for(let i=0;i<nCols;i++){ colX[i]=xx; xx+=colW[i]+Math.max(colGap[i]||0,80); }
+  all.forEach(n=>{ n.x=colX[n.col]; });
+  const W=colX[nCols-1]+colW[nCols-1]+M;
+  let H=Math.max(...all.map(n=>n.y+n.h))+M;
+
+  // ---- cables (one lane per cable, so they do not run on top of each other)
+  let cid=0; const cabs=[];
+  const owners=[devN, ...swN];
+  all.forEach(n=>n.rows.forEach((r,i)=>{ if(r.child && r.child.parentNode===n && !r.noCable){
+    const x1=n.x+n.w, y1=n.y+rowOff(n,i), x2=r.child.x, y2=r.child.y+rowOff(r.child,r.childRow||0);
+    cabs.push({ n, r, x1, y1, x2, y2, id:'E'+String(++cid).padStart(3,'0') });
+  }}));
+  // lane order per owner: downward cables – lower source row → lane nearer to the source; upward cables mirrored
+  const byOwner=new Map(); cabs.forEach(cb=>{ if(!byOwner.has(cb.n)) byOwner.set(cb.n,[]); byOwner.get(cb.n).push(cb); });
+  byOwner.forEach(list=>{
+    const down=list.filter(cb=>cb.y2-cb.y1>2).sort((a,b)=>a.y1-b.y1), up=list.filter(cb=>cb.y2-cb.y1<-2).sort((a,b)=>a.y1-b.y1);
+    down.forEach((cb,i)=>cb.mx=cb.x1+16+(down.length-1-i)*7);
+    up.forEach((cb,i)=>cb.mx=cb.x1+16+i*7);
+    list.forEach(cb=>{ if(cb.mx==null) cb.mx=cb.x1+16; });
+  });
+
+  let g='';
+  // boxes
+  all.forEach(n=>{
+    const hc = n.kind==='dev' ? '#e3f1fa' : n.kind==='sw' ? '#efe9fb' : '#f1f5f9';
+    g+=`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="1.3"/>`;
+    g+=`<path d="M${n.x} ${n.y+n.head} V${n.y+6} Q${n.x} ${n.y} ${n.x+6} ${n.y} H${n.x+n.w-6} Q${n.x+n.w} ${n.y} ${n.x+n.w} ${n.y+6} V${n.y+n.head} Z" fill="${hc}" stroke="none"/>`;
+    g+=`<line x1="${n.x}" y1="${n.y+n.head}" x2="${n.x+n.w}" y2="${n.y+n.head}" stroke="${INK}" stroke-opacity=".35"/>`;
+    g+=`<text x="${n.x+n.w/2}" y="${n.y+(n.kind==='acc'?15:15)}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(trunc(n.title,36))}</text>`;
+    if(n.sub) g+=`<text x="${n.x+n.w/2}" y="${n.y+27}" text-anchor="middle" font-size="8" fill="#64748b">${esc(trunc(n.sub,48))}</text>`;
+    if(n.bar){
+      const f=n.bar.cap>0?Math.min(1,n.bar.used/n.bar.cap):0, col=n.bar.used>n.bar.cap+1e-9?'#dc2626':f>0.85?'#d97706':'#16a34a';
+      g+=`<rect x="${n.x+10}" y="${n.y+n.head+2}" width="${n.w-20}" height="4" rx="2" fill="#e2e8f0"/><rect x="${n.x+10}" y="${n.y+n.head+2}" width="${(n.w-20)*f}" height="4" rx="2" fill="${col}"/>`;
+    }
+    n.rows.forEach((r,i)=>{
+      const cy=n.y+rowOff(n,i), left=r.side==='l', dx=left?n.x:n.x+n.w;
+      const tc=r.dim?'#94a3b8':'#1b2b3c';
+      if(left){
+        g+=`<text x="${n.x+10}" y="${cy+3}" font-size="8.5" fill="${tc}">${esc(trunc(r.text,28))}</text>`;
+        if(r.note) g+=`<text x="${n.x+n.w-8}" y="${cy+3}" text-anchor="end" font-size="8" fill="#64748b">${esc(r.note)}</text>`;
+      } else {
+        g+=`<text x="${n.x+n.w-10}" y="${cy+3}" text-anchor="end" font-size="8.5" fill="${tc}">${esc(trunc(r.text,28))}</text>`;
+        if(r.note) g+=`<text x="${n.x+8}" y="${cy+3}" font-size="8" fill="#64748b">${esc(r.note)}</text>`;
+      }
+      g+=`<circle cx="${dx}" cy="${cy}" r="3.6" fill="${r.color}" stroke="#fff" stroke-width="1"/>`;
+    });
+    if(n.free){ const cy=n.y+n.head+(n.bar?8:0)+4+n.rows.length*RH+RH/2; g+=`<text x="${n.x+n.w/2}" y="${cy+3}" text-anchor="middle" font-size="8" fill="#94a3b8">+ ${n.free} free port${n.free>1?'s':''}</text>`; }
+  });
+  // cables on top, with ID tags at the far end and the power above the line
+  cabs.forEach(cb=>{
+    const col=cb.r.cable.color;
+    g+=`<path d="M${cb.x1} ${cb.y1} H${cb.mx} V${cb.y2} H${cb.x2}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    const tw=34, tx=cb.x2-8-tw;
+    g+=`<rect x="${tx}" y="${cb.y2-7}" width="${tw}" height="14" rx="3" fill="#fff" stroke="${col}" stroke-width="1.2"/><text x="${tx+tw/2}" y="${cb.y2+3.2}" text-anchor="middle" font-size="8" font-weight="700" fill="#1b2b3c">${cb.id}</text>`;
+    // text in the middle of the cable: "from → to" and, in brackets, the cable type
+    const child=cb.r.child, ent=child.rows[cb.r.childRow||0];
+    const fromT=`${cb.n.short} ${cb.r.text}`, toT=child.kind==='sw'?`${child.short} ${ent.text}`:child.short;
+    const lx=cb.n.x+cb.n.w+16+7*lanesOf(cb.n)+8, availW=(tx-6)-lx, maxCh=Math.max(14,Math.floor(availW/4.1));
+    const shown=[trunc(fromT+' →',maxCh), trunc(toT,maxCh)];   // line 1: from →   line 2: to   line 3: (cable type)
+    const typeLine='('+cb.r.cable.lab+')';
+    const all2=[...shown, trunc(typeLine,maxCh+4)];
+    all2.forEach((t,i)=>{ const yy=cb.y2-4-(all2.length-1-i)*9.2; const isType=i===all2.length-1;
+      g+=`<text x="${lx}" y="${yy}" font-size="8" ${isType?`font-weight="700" fill="${col}"`:'fill="#1b2b3c"'} stroke="#fff" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${esc(t)}</text>`; });
+    schedule.push({ id:cb.id, from:cb.n.title, fromPort:cb.r.text, to:cb.r.child.title, toPort:cb.r.child.rows[cb.r.childRow||0].text.replace(/ · PoE$/,''), type:cb.r.cable.type, w:cb.r.cable.w, color:col });
+  });
+  // legend
+  const ly=H+4;
+  const lg=(x,col,txt,dash)=>`<line x1="${x}" y1="${ly+8}" x2="${x+22}" y2="${ly+8}" stroke="${col}" stroke-width="2"/><text x="${x+27}" y="${ly+11}" font-size="8.5" fill="#334155">${txt}</text>`;
+  let L=lg(M,POE_COL,'Ethernet with PoE')+lg(M+120,EXT_COL,'Ethernet, device has its own power')+lg(M+320,PAL[0],'Switch uplink (colour per switch)')+`<circle cx="${M+520}" cy="${ly+8}" r="3.6" fill="${FREE_COL}"/><text x="${M+528}" y="${ly+11}" font-size="8.5" fill="#334155">free port</text>`;
+  H+=26;
+  const VW=Math.max(W,M+620), inner=`${g}<g>${L}</g>`;
+  const mkSvg=(y0,h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y0} ${VW} ${h}" width="100%" font-family="Segoe UI, Arial, sans-serif">${inner}</svg>`;
+  // a drawing that is too tall for one landscape page is cut into parts, at the places where the fewest boxes are crossed
+  const HMAX=VW*0.56, parts=[]; let y0=0;
+  while(H-y0>HMAX){
+    let best=null;
+    for(let y=Math.floor(y0+HMAX*0.55); y<=y0+HMAX; y+=3){
+      const cost=all.filter(n=>n.y<y && n.y+n.h>y).length*1000+(y0+HMAX-y);
+      if(!best||cost<best.cost) best={y,cost};
+    }
+    parts.push([y0,best.y-y0]); y0=best.y;
+  }
+  parts.push([y0,H-y0]);
+  const svgs=parts.map(([a,h])=>mkSvg(a,h)), svg=svgs[0];
+  return { svg, svgs, schedule };
+}
+function wiringHtml(c){
+  const d=wiringDiagram(c);
+  const rows=d.schedule.map(s=>`<tr><td><b>${esc(s.id)}</b></td><td>${esc(s.from)}<br><small>${esc(s.fromPort)}</small></td><td>${esc(s.to)}<br><small>${esc(s.toPort)}</small></td><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${s.color};margin-right:5px;vertical-align:-1px"></span>${esc(s.type)}</td><td class="n">${esc(s.w)}</td></tr>`).join('');
+  const sched = `<h3 class="rp-h3" id="rp-s32">3.2&nbsp; Cable schedule</h3>` + (d.schedule.length ? `<table class="rp-t"><thead><tr><th>ID</th><th>From</th><th>To</th><th>Cable</th><th class="n">PoE</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="rp-opt">No cables: no accessory is connected.</p>');
+  return `<div class="rp-land"><h2 id="rp-s3">3. Connection drawing and cable schedule</h2><h3 class="rp-h3" id="rp-s31">3.1&nbsp; Drawing details</h3>${d.svgs.map((v,i)=>`${i?`<div class="rp-cont">Connection drawing – part ${i+1} of ${d.svgs.length}</div>`:''}<div class="rp-svg rp-part${i<d.svgs.length-1?' brk':''}">${v}</div>`).join('')}${d.svgs.length>1?`<p class="rp-opt">The drawing is split over ${d.svgs.length} pages; cables and boxes that are cut continue on the next page.</p>`:''}${sched}</div>`;
+}
+
+/* ---- descriptions of the devices in the setup (report, sections 2.1, 2.2, …) – product text taken from the Cisco datasheets ---- */
+const DEV_DESC = {
+  bar:    'Compact all-in-one video bar for huddle rooms and small collaboration spaces. It combines a codec, an intelligent wide-field-of-view camera, noise-cancelling microphones and dual stereo speakers in one unit. It connects to one or two flat-panel displays over HDMI, runs RoomOS and can also be configured as a native Microsoft Teams Rooms system. A Room Navigator serves as touch controller for meeting controls and room booking.',
+  barpro: 'All-in-one video bar for medium-sized spaces with a dual 96 MP camera system: a lens with 112-degree field of view and a tele-lens that work together to frame every participant. It adds a microphone array, spatial audio, AI noise removal and connects up to three external screens. It runs native Cisco Rooms or Microsoft Teams Rooms and works with the Table Microphone Pro and other room accessories over IP.',
+  eq:     'Collaboration device bundle for large conference rooms, boardrooms, training rooms and auditoriums. It includes the multi-lens Quad Camera, the Codec EQ computing engine and a touch controller. The codec connects several external displays, microphones, speakers and next-generation AV-over-IP accessories. It runs Cisco Rooms and also supports the Microsoft Teams Rooms experience.',
+  eqx:    'Ultra-immersive video conferencing system for medium and large rooms with a premium all-in-one design and a main module that carries the AV components, screens and cabling. Its quad-lens camera system combines an 83-degree main sensor with three 50-degree tele-lenses, and a multi-channel sound system provides spatial audio. An NVIDIA AI engine drives framing, speaker tracking and noise removal, and wall-mount, wall-stand and floor-stand options are available.',
+  pro:    'Integrator-oriented codec bundle for very large rooms such as boardrooms, auditoriums and classroom theaters. The codec is the audio and video engine for 4K video collaboration with up to three screens, several cameras, room peripherals and content sources. It connects the multi-lens Quad Camera or the PTZ 4K Camera and is the most advanced product of the Room Kit series.',
+  prog2:  'AI-first codec for large conference rooms, multi-camera spaces, training rooms, boardrooms and divisible rooms, built around an NVIDIA-powered room engine. Eight PoE/PoE+/PoE++ ports power Cisco cameras, microphones, controllers and other peripherals over IP, which removes the need for external DSPs, adapters and extra power supplies. It supports Webex, Zoom for Cisco Rooms and Microsoft Teams Rooms and offers five HDMI 2.0 inputs.',
+  bpg2:   'All-in-one collaboration board with a multi-touch 4K display in 55 or 75 inches. It combines a dual-camera system (wide-angle and tele-lens), a multi-channel loudspeaker system, a 14-element beamforming microphone array and an NVIDIA-based AI computing engine. It suits small and medium meeting rooms, training rooms and huddle spaces and runs Cisco Rooms or Microsoft Teams Rooms.',
+  bpg3:   'All-in-one collaboration board in 55 and 75 inches that combines a dual-camera system (wide-angle and tele-lens), built-in speakers, a 14-element beamforming microphone array and an NVIDIA-based AI computing engine. It suits small and medium meeting rooms, training rooms and huddle spaces and runs Cisco Rooms or Microsoft Teams Rooms. Together with the Room Vision PTZ it can carry video, camera control and power over a single PoE+ Ethernet cable.'
+};
+const ACC_DESC = {
+  navt:  'Touch controller with a 10-inch display for the meeting table. It gives access to meeting join, room controls and room booking and has built-in sensors for workspace data. It can be used in two positions with different viewing angles, and a detachable foot stand locks the cable. A single Ethernet cable provides power and network.',
+  navw:  'Touch controller with a 10-inch display for wall mounting, for example on glass, dry or concrete walls. It controls the video conference, can show room availability and book rooms, and has a 15-degree viewing angle so that it can be mounted low. It can run as a standalone room control or booking display or be paired with a Cisco video device.',
+  tmic:  'Digital multi-directional table microphone that uses audio over IP and is powered and controlled over PoE. Four main microphone elements capture speech from different directions while filtering out noise, and no external DSP is needed. It has a capacitive mute button with a tri-colour LED and can stand on the table, with the cable hidden, or be recessed into the table.',
+  cmic:  'AI adaptive ceiling microphone with directional pickup through beamforming: eight adaptive beams follow the active speakers and suppress background noise. Its voice pickup covers a radius of up to 3.5 m (11.5 ft), and several units combine automatically for large rooms. It connects with a single cable over IP, positions itself with zero-touch setup and needs no external DSP.',
+  cspk:  'IP-based, ceiling-mounted coaxial loudspeaker for natural, room-filling sound, with a coverage angle above 120 degrees and a maximum sound pressure level of 98 dB SPL at 1 m. Built-in DSP and edge-AI processing calibrate gain and delay automatically, and the device is powered over PoE+ (IEEE 802.3at, typically 15 W and rated 24 W). It needs RoomOS 27 or later.',
+  vptz:  'Motorized pan-tilt-zoom camera with embedded AI for dynamic framing and presenter tracking. It can be connected over Ethernet only, with video, camera control and power (PoE+) on a single cable, or over Ethernet and HDMI. Video over IP removes the length and bandwidth limits of HDMI and USB runs and the need for video extenders.',
+  ptz4k: 'Premium pan-tilt-zoom camera with 4K video (3840 x 2160 at 30 fps) and 240x total zoom (20x optical plus 12x digital). It pans ±170 degrees, tilts from -20 to +90 degrees and connects to the codec over HDMI 2.0; with Codec Pro it offers AI-based presenter detection and tracking. It can be powered by a 12 V power supply or over PoE+ (802.3at).',
+  quad:  'Multi-lens camera with four embedded digital cameras and an integrated 80 MP camera system, loudspeakers and microphones for speaker tracking. An 83-degree wide lens and three 50-degree tele-lenses give the best overview, speaker tracking and framing of individual participants. It has its own external power supply and is not powered over PoE.',
+  cust:  'Third-party device that was entered by hand; its PoE class and maximum draw are taken from that entry. The calculator reserves the budget of the chosen class for it. No datasheet is available for it here, so please check the vendor documentation.',
+  bundle:'Standard component of the Room Kit EQX bundle that occupies a port on the codec. It has its own power supply and is not drawn from the PoE budget. It is counted so that the port is not offered to another accessory.'
+};
+/* which datasheets the product text is based on (keys of DATASHEETS) */
+const DESC_SRC = { quad:['eq','pro'], vptz:['bpg3','eq'] };
+function descSections(c, where){
+  const dev=c.dev, plural=(n,w)=>n+' '+w+(n===1?'':'s');
+  const srcText=key=>{ const keys=DESC_SRC[key]||[key]; const t=keys.map(k=>DATASHEETS[k]&&DATASHEETS[k][0]&&DATASHEETS[k][0].t).filter(Boolean); return t.length?'Source: '+t.join('; '):''; };
+  const locText=list=>{
+    const by={}; list.forEach(it=>{ const w=where[it.key]; const a=w?w.at:'not connected'; (by[a]=by[a]||[]).push(w?w.port:''); });
+    return Object.entries(by).map(([a,ps])=>a+(ps.filter(Boolean).length?' ('+ps.filter(Boolean).join(', ')+')':'')).join('; ');
+  };
+  const out=[];
+  // video device
+  const nDirect=c.devSlots.filter(s=>s.item && !s.item.uplink).length, nUp=c.devSlots.filter(s=>s.item && s.item.uplink).length;
+  out.push({ title:dev.name, tag:'Video device', product:DEV_DESC[dev.id] || 'Video device of this setup.', src:srcText(dev.id), setup:[
+    `It has ${plural(dev.poePorts,'PoE port')}${dev.nonPoePorts?' and '+plural(dev.nonPoePorts,'non-PoE port'):''} for accessories, with ${dev.perPortAssumed?'up to ':''}${fmt(dev.perPort)} W per port and ${fmt(dev.total)} W PoE in total.`,
+    `It supplies ${fmt(c.devW)} W of ${fmt(c.onboardCap)} W to ${plural(nDirect,'directly connected accessory').replace('accessorys','accessories')}${nUp?' and carries '+plural(nUp,'switch uplink'):''}.`
+  ]});
+  // accessories (same grouping as the equipment table)
+  const groups=[];
+  for(const it of c.items){
+    const cls=it.clsText||'';
+    let g=groups.find(x=>x.base===it.base && x.poe===it.poe && x.cls===cls && x.reserve===it.reserve && x.actual===it.actual);
+    if(!g){ g={ id:it.id, base:it.base, poe:it.poe, cls, reserve:it.reserve, actual:it.actual, items:[] }; groups.push(g); }
+    g.items.push(it);
+  }
+  groups.forEach(g=>{
+    const q=g.items.length;
+    const use = g.poe ? `powered over PoE (${g.cls}); it reserves ${fmt(g.reserve)} W and draws up to ${fmt(g.actual)} W${q>1?' each':''}.` : (g.id==='quad' ? 'with its own external power supply, so no PoE budget is used.' : 'with its own power supply, so no PoE budget is used.');
+    out.push({ title:g.base || 'Accessory', tag:'Accessory · '+q+' ×', product:ACC_DESC[g.id] || 'Accessory of this setup.', src:srcText(g.id), setup:[
+      `${q} × ${use}`,
+      `Connected to ${locText(g.items)}.`
+    ]});
+  });
+  // switches
+  c.swInfo.forEach((si,k)=>{
+    const f=si.far;
+    out.push({ title:`${si.label} – ${si.sw.name}`, tag:'PoE switch', product:`Catalyst PoE switch with ${si.sw.ports} ports and a PoE budget of ${si.sw.budget} W; power supply: ${si.sw.psuText}. Each port delivers up to ${si.sw.perPort} W.`, src:'', setup:[
+      `${si.used} of ${si.sw.ports} ports are in use (including its uplink) and ${fmt(si.w)} W of the budget is reserved.`,
+      f && si.localIdx>=0 ? `Its uplink (PoE port ${si.localIdx+1}) goes to ${f.at}, ${f.port}.` : 'It has no free port for its uplink.'
+    ]});
+  });
+  const html=`<div class="rp-desc">`+out.map((o,i)=>`<div class="rp-dsc"><h3 class="rp-h3" id="rp-d${i+1}">2.${i+1}&nbsp; ${esc(o.title)} <span class="rp-tag">${esc(o.tag)}</span></h3><p>${esc(o.product)}</p><p class="rp-setup"><b>In this setup:</b> ${o.setup.map(esc).join(' ')}</p>${o.src?`<p class="rp-src">${esc(o.src)}</p>`:''}</div>`).join('')+`</div>`;
+  return { html, titles:out.map((o,i)=>`2.${i+1}  ${o.title}`) };
+}
+
+function buildReport(){
+  const c=calc(); if(!c) return '';
+  const dev=c.dev, n=c.swInfo.length;
+  // where is everything plugged in?
+  const where={};
+  c.devSlots.forEach((s,i)=>{ if(s.item) where[s.key]={at:dev.name, port:portName(s,i)}; });
+  c.swInfo.forEach((si,k)=>si.slots.forEach((s,i)=>{ if(s.item&&s.key) where[s.key]={at:si.label, port:`PoE port ${i+1}`}; }));
+  const loc=list=>{
+    const by={}; list.forEach(it=>{ const w=where[it.key]; const a=w?w.at:'not connected'; (by[a]=by[a]||[]).push(w?w.port:''); });
+    return Object.entries(by).map(([a,ps])=>`<b>${esc(a)}</b>${ps.filter(Boolean).length?': '+esc(ps.filter(Boolean).join(', ')):''}`).join('<br>');
+  };
+  // equipment table (grouped)
+  const groups=[];
+  for(const it of c.items){
+    const cls = it.clsText || '';
+    let g=groups.find(x=>x.base===it.base && x.poe===it.poe && x.cls===cls && x.reserve===it.reserve && x.actual===it.actual);
+    if(!g){ g={base:it.base, poe:it.poe, cls, reserve:it.reserve, actual:it.actual, items:[]}; groups.push(g); }
+    g.items.push(it);
+  }
+  const rowsEq = groups.map(g=>{
+    const q=g.items.length;
+    return `<tr><td>${esc(g.base)}</td><td class="n">${q}</td><td>${esc(g.cls)}</td><td>${g.poe?'PoE':'own power supply'}</td>
+      <td class="n">${g.poe?fmt(g.reserve)+' W':'–'}</td><td class="n">${g.poe?fmt(g.actual)+' W':'–'}</td>
+      <td class="n">${g.poe?fmt(g.reserve*q)+' W':'–'}</td><td class="n">${g.poe?fmt(g.actual*q)+' W':'–'}</td><td>${loc(g.items)}</td></tr>`;
+  }).join('');
+  const eqTable = c.items.length ? `<table class="rp-t"><thead><tr><th>Accessory</th><th class="n">Qty</th><th>PoE class / supply</th><th>Powered by</th><th class="n">Reserved each</th><th class="n">Max. each</th><th class="n">Reserved total</th><th class="n">Max. total</th><th>Connected to (ports)</th></tr></thead><tbody>${rowsEq}
+    <tr class="tot"><td colspan="6">Total PoE</td><td class="n">${fmt(c.totals.reserve)} W</td><td class="n">${fmt(c.totals.actual)} W</td><td></td></tr></tbody></table>` : '<p>No accessories selected.</p>';
+
+  // video device + switches
+  const upText = k=>{ const si=c.swInfo[k], f=si.far;
+    if(!f||si.localIdx<0) return '<b>no free port for the uplink</b>';
+    return `PoE port ${si.localIdx+1} ↔ ${esc(f.at)} – ${esc(f.port)}`; };
+  let infra=`<table class="rp-t"><thead><tr><th>Item</th><th>Type</th><th class="n">Ports</th><th class="n">PoE budget</th><th class="n">PoE load (reserved)</th><th class="n">PoE load (max.)</th><th>Power / PSU</th><th>Uplink / connection</th></tr></thead><tbody>`;
+  const portInfo=`${dev.poePorts} PoE${dev.nonPoePorts?' + '+dev.nonPoePorts+' non-PoE':''}`;
+  infra+=`<tr><td><b>${esc(dev.name)}</b></td><td>Video device</td><td class="n">${portInfo}</td><td class="n">${fmt(c.onboardCap)} W<br><small>${dev.perPortAssumed?'up to ':''}${fmt(dev.perPort)} W / port</small></td>
+    <td class="n">${fmt(c.devW)} W</td><td class="n">${fmt(c.L.dev.reduce((s,k)=>s+((k&&c.byKey[k]&&c.byKey[k].poe)?c.byKey[k].actual:0),0))} W</td><td>${esc(dev.own)}</td><td>LAN port to the customer network</td></tr>`;
+  c.swInfo.forEach((si,k)=>{
+    const mains = si.sw.base ? `~${fmt(si.sw.base[0]+si.actualW)}–${fmt(si.sw.base[1]+si.actualW)} W mains (base ${si.sw.base[0]}–${si.sw.base[1]} W + PoE load)` : 'mains draw n/a';
+    infra+=`<tr><td><b>${esc(si.label)}</b><br><small>${esc(si.sw.name)}</small></td><td>PoE switch</td><td class="n">${si.used} / ${si.sw.ports} used</td><td class="n">${si.sw.budget} W<br><small>30 W / port · ${si.sw.sim} × 30 W</small></td>
+      <td class="n">${fmt(si.w)} W</td><td class="n">${fmt(si.actualW)} W</td><td>${esc(si.sw.psuText)}${si.sw.fanless?' · fanless':''}<br><small>${esc(mains)}</small></td><td>${upText(k)}</td></tr>`;
+  });
+  infra+='</tbody></table>';
+
+  // notes
+  const notes=collectNotes(c).map(x=>`<div class="rp-n ${x.t}"><b>${{err:'Problem',warn:'Warning',info:'Note',ok:'OK'}[x.t]}:</b> ${esc(x.x)}</div>`).join('');
+
+  // attached datasheets
+  let dsSection='';
+  if(!$('dsChk') || $('dsChk').checked!==false){
+    const d=datasheetsFor(c);
+    dsSection = `<h2 id="rp-s5">5. Datasheets</h2>
+      <table class="rp-t"><thead><tr><th>#</th><th>Datasheet</th><th>For component</th><th>Link (cisco.com)</th></tr></thead><tbody>${
+        d.list.map((e,i)=>`<tr><td class="n">${i+1}</td><td>${esc(e.t)}</td><td>${esc(e.parts.join(', '))}</td><td><a href="${esc(e.u)}" style="word-break:break-all">${esc(dsShort(e.u))}</a></td></tr>`).join('')
+      }</tbody></table>
+      <p class="rp-opt">${d.list.length} Cisco datasheet${d.list.length===1?'':'s'} ${d.list.length===1?'belongs':'belong'} to this summary (online links to the current versions on cisco.com).${d.missing.length?` No datasheet link available for: ${esc(d.missing.join(', '))}.`:''} The internal Catalyst guide (Cisco Confidential) is not linked.</p>`;
+  }
+
+  const verdict = c.status==='err' ? ['err','Configuration does not fit'] : c.needMulti ? ['warn','More PoE switches needed'] : c.hasSwitch ? ['ok','Configuration is consistent'] : ['ok','Onboard PoE is sufficient'];
+  const room = ($('sumName')&&$('sumName').value.trim()) || '';
+  const swTxt = state.swSel==='none' ? 'none (onboard only)' : (forcedSwitch()?forcedSwitch().name:'automatic');
+  const desc=descSections(c, where);
+  const L=(id,t,cls)=>`<li class="${cls||''}"><a href="#${id}">${t}</a></li>`;
+  const index=`<div class="rp-idx"><div class="rp-idx-t">Index</div><ol>`
+    + L('rp-s1','1. Hardware','l1') + L('rp-s11','1.1&nbsp; Accessories','l2') + L('rp-s12','1.2&nbsp; Video Devices and Switches','l2')
+    + L('rp-s2','2. Device and Accessories Description','l1')
+    + desc.titles.map((t,i)=>L('rp-d'+(i+1),esc(t).replace('  ','&nbsp; '),'l2 d')).join('')
+    + L('rp-s3','3. Connection drawing and cable schedule','l1') + L('rp-s31','3.1&nbsp; Drawing details','l2') + L('rp-s32','3.2&nbsp; Cable schedule','l2')
+    + L('rp-s4','4. Suggestions and warnings','l1')
+    + (dsSection ? L('rp-s5','5. Datasheets','l1') : '')
+    + `</ol></div>`;
+  return `<div class="rp">
+    <div class="rp-head"><div><h1>Summary Document of PoE Power and Devices</h1>${room?`<div class="rp-room">${esc(room)}</div>`:''}</div>
+      <div class="rp-meta">${esc(new Date().toLocaleString())}<br>Video device: <b>${esc(dev.name)}</b></div></div>
+    ${index}
+    <div class="rp-v ${verdict[0]}">${verdict[1]}</div>
+    <div class="rp-kpis">
+      <div><span>Total PoE reserved (class budget)</span><b>${fmt(c.totals.reserve)} W</b></div>
+      <div><span>Max. actual PoE draw</span><b>${fmt(c.totals.actual)} W</b></div>
+      <div><span>Powered by ${esc(dev.name)}</span><b>${fmt(c.devW)} W <small>/ ${fmt(c.onboardCap)} W</small></b></div>
+      <div><span>Powered by switch${n>1?'es':''}</span><b>${c.hasSwitch?fmt(c.swW)+' W':'–'}</b></div>
+    </div>
+    <p class="rp-opt">Planning basis: ${state.mode==='class'?'PoE class budget':'max. actual draw'} · Number of switches: ${state.nSw==='auto'?'auto':state.nSw} · Switch model: ${esc(swTxt)}</p>
+    <h2 id="rp-s1">1. Hardware</h2>
+    <h3 class="rp-h3" id="rp-s11">1.1&nbsp; Accessories</h3>${eqTable}
+    <h3 class="rp-h3" id="rp-s12">1.2&nbsp; Video Devices and Switches</h3>${infra}
+    <h2 id="rp-s2">2. Device and Accessories Description</h2>${desc.html}
+    ${wiringHtml(c)}
+    <h2 id="rp-s4">4. Suggestions and warnings</h2>${notes}
+    ${dsSection}
+    <p class="rp-foot">Planning aid based on Cisco datasheets and the Catalyst guide “Configuring Catalyst Switches for Cisco Room Devices Accessories with AVoIP” (marked Cisco Confidential). Verify with the current Cisco documents before ordering.</p>
+  </div>`;
+}
+
+/* file name proposed by "Save as PDF" = page title -> use the Room / Project name from section 1 */
+function pdfFileName(){
+  const raw = ($('sumName') && $('sumName').value || '').trim();
+  return raw.replace(/[\\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').replace(/^[\s.-]+|[\s.]+$/g,'').slice(0,120);
+}
+function printSummary(){
+  if(!state.dev) return;
+  $('report').innerHTML = buildReport();
+  const name = pdfFileName(), oldTitle = document.title;
+  if(name){
+    document.title = name;
+    const restore = () => { document.title = oldTitle; };
+    window.addEventListener('afterprint', restore, { once:true });
+  }
+  window.print();
+}
+$('printBtn').onclick = printSummary;
+$('devHead').onclick = () => setDevFold(!state.devFolded);   // click on the heading or on the Fold / Unfold button
+
+/* options */
+$('mode').onchange=e=>{ state.mode=e.target.value; renderResult(); };
+$('swSel').innerHTML += SWITCHES.map(s=>`<option value="${s.id}">Force: ${s.name}</option>`).join('');
+$('swCount').onchange=e=>setNSw(e.target.value);
+$('swSel').onchange=e=>{ state.swSel=e.target.value; renderResult(); };
+
+renderDevices();
+/* ---- light / dark theme (remembered in this browser) ---- */
+function applyTheme(t){
+  try{ document.documentElement.setAttribute('data-theme', t); }catch(e){}
+  try{ $('themeLight').classList.toggle('a', t!=='dark'); $('themeDark').classList.toggle('a', t==='dark');
+       $('themeLight').setAttribute('aria-pressed', t!=='dark'); $('themeDark').setAttribute('aria-pressed', t==='dark'); }catch(e){}
+  state.theme = t;
+}
+function setTheme(t){ applyTheme(t); try{ localStorage.setItem('poe-theme', t); }catch(e){} }
+$('themeLight').onclick=()=>setTheme('light');
+$('themeDark').onclick=()=>setTheme('dark');
+{ let saved=null; try{ saved=localStorage.getItem('poe-theme'); }catch(e){} applyTheme(saved==='dark'?'dark':'light'); }
+</script>
+</body>
+</html>
