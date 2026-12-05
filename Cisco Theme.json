@@ -1,0 +1,799 @@
+{
+  "version": 44,
+  "name": "Cisco Theme",
+  "nodes": [
+    {
+      "id": "device-85",
+      "type": "device",
+      "position": {
+        "x": 1040,
+        "y": 1040
+      },
+      "data": {
+        "label": "Codec Pro G2",
+        "deviceType": "codec",
+        "ports": [
+          {
+            "id": "p1796217643636-0-0",
+            "label": "AC Power",
+            "signalType": "power",
+            "connectorType": "iec",
+            "direction": "input",
+            "section": "Power In",
+            "gender": "male",
+            "templatePortId": "f52f035e"
+          },
+          {
+            "id": "p1796217643636-0-1",
+            "label": "HDMI 1",
+            "signalType": "hdmi",
+            "direction": "input",
+            "connectorType": "hdmi",
+            "section": "HDMI In",
+            "templatePortId": "19dfbe66"
+          },
+          {
+            "id": "p1796217643636-0-2",
+            "label": "HDMI 2",
+            "signalType": "hdmi",
+            "direction": "input",
+            "connectorType": "hdmi",
+            "section": "HDMI In",
+            "templatePortId": "35620da4"
+          },
+          {
+            "id": "p1796217643636-0-3",
+            "label": "HDMI 3",
+            "signalType": "hdmi",
+            "direction": "input",
+            "connectorType": "hdmi",
+            "section": "HDMI In",
+            "templatePortId": "bc52d259"
+          },
+          {
+            "id": "p1796217643636-0-4",
+            "label": "HDMI 4",
+            "signalType": "hdmi",
+            "direction": "input",
+            "connectorType": "hdmi",
+            "section": "HDMI In",
+            "templatePortId": "a2fea3ea"
+          },
+          {
+            "id": "p1796217643636-0-5",
+            "label": "HDMI 5",
+            "signalType": "hdmi",
+            "direction": "input",
+            "connectorType": "hdmi",
+            "section": "HDMI In",
+            "templatePortId": "09eff6f6"
+          },
+          {
+            "id": "p1796217643636-0-6",
+            "label": "Line 1",
+            "signalType": "analog-audio",
+            "direction": "input",
+            "connectorType": "phoenix",
+            "section": "Line In",
+            "templatePortId": "919f1893"
+          },
+          {
+            "id": "p1796217643636-0-7",
+            "label": "Line 2",
+            "signalType": "analog-audio",
+            "direction": "input",
+            "connectorType": "phoenix",
+            "section": "Line In",
+            "templatePortId": "7277814a"
+          },
+          {
+            "id": "p1796217643636-0-8",
+            "label": "Line 3",
+            "signalType": "analog-audio",
+            "direction": "input",
+            "connectorType": "phoenix",
+            "section": "Line In",
+            "templatePortId": "ced0975c"
+          },
+          {
+            "id": "p1796217643636-0-9",
+            "label": "Line 4",
+            "signalType": "analog-audio",
+            "direction": "input",
+            "connectorType": "phoenix",
+            "section": "Line In",
+            "templatePortId": "cbd58495"
+          },
+          {
+            "id": "p1796217643636-0-10",
+            "label": "HDMI 1",
+            "signalType": "hdmi",
+            "direction": "output",
+            "connectorType": "hdmi",
+            "section": "HDMI Out",
+            "templatePortId": "aefdd0dd"
+          },
+          {
+            "id": "p1796217643636-0-11",
+            "label": "HDMI 2",
+            "signalType": "hdmi",
+            "direction": "output",
+            "connectorType": "hdmi",
+            "section": "HDMI Out",
+            "templatePortId": "d6054d56"
+          },
+          {
+            "id": "p1796217643636-0-12",
+            "label": "HDMI 3",
+            "signalType": "hdmi",
+            "direction": "output",
+            "connectorType": "hdmi",
+            "section": "HDMI Out",
+            "templatePortId": "8d2391a9"
+          },
+          {
+            "id": "p1796217643636-0-13",
+            "label": "Line 1",
+            "signalType": "analog-audio",
+            "connectorType": "phoenix",
+            "direction": "output",
+            "section": "Line Out",
+            "templatePortId": "3b6ac086"
+          },
+          {
+            "id": "p1796217643636-0-14",
+            "label": "Line 2",
+            "signalType": "analog-audio",
+            "connectorType": "phoenix",
+            "direction": "output",
+            "section": "Line Out",
+            "templatePortId": "bbe3974c"
+          },
+          {
+            "id": "p1796217643636-0-15",
+            "label": "USB-C",
+            "signalType": "usb",
+            "connectorType": "usb-c",
+            "direction": "bidirectional",
+            "inheritsSignal": false,
+            "section": "Passthrough",
+            "templatePortId": "d8e022c4"
+          },
+          {
+            "id": "p1796217643636-0-16",
+            "label": "USB 1",
+            "signalType": "usb",
+            "direction": "bidirectional",
+            "connectorType": "usb-c",
+            "section": "External Devices",
+            "templatePortId": "5349622f"
+          },
+          {
+            "id": "p1796217643636-0-17",
+            "label": "USB 2",
+            "signalType": "usb",
+            "direction": "bidirectional",
+            "connectorType": "usb-a",
+            "section": "External Devices",
+            "templatePortId": "8744e7f6"
+          },
+          {
+            "id": "p1796217643636-0-18",
+            "label": "micro USB",
+            "signalType": "usb",
+            "direction": "bidirectional",
+            "connectorType": "usb-micro",
+            "section": "Service",
+            "templatePortId": "16c41cac"
+          },
+          {
+            "id": "p1796217643636-0-19",
+            "label": "Navigator",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "7b81b4bb"
+          },
+          {
+            "id": "p1796217643636-0-20",
+            "label": "PoE++ 1",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "e5e5f2a1"
+          },
+          {
+            "id": "p1796217643636-0-21",
+            "label": "PoE++ 2",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "80681370"
+          },
+          {
+            "id": "p1796217643636-0-22",
+            "label": "PoE++ 3",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "f77057a3"
+          },
+          {
+            "id": "p1796217643636-0-23",
+            "label": "PoE++ 4",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "f07cb950"
+          },
+          {
+            "id": "p1796217643636-0-24",
+            "label": "PoE++ 5",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "489b7195"
+          },
+          {
+            "id": "p1796217643636-0-25",
+            "label": "PoE++ 6",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "c6761998"
+          },
+          {
+            "id": "p1796217643636-0-26",
+            "label": "PoE++ 7",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "PoE",
+            "templatePortId": "4fd54312"
+          },
+          {
+            "id": "p1796217643636-0-27",
+            "label": "GPIO",
+            "signalType": "gpio",
+            "connectorType": "phoenix",
+            "direction": "bidirectional",
+            "section": "Control",
+            "templatePortId": "93565977"
+          },
+          {
+            "id": "p1796217643636-0-28",
+            "label": "10G",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "Network",
+            "templatePortId": "828b5bb9"
+          },
+          {
+            "id": "p1796217643636-0-29",
+            "label": "LAN",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "Network",
+            "templatePortId": "c85fac61"
+          },
+          {
+            "id": "p1796217643636-0-30",
+            "label": "Wi-Fi",
+            "signalType": "rf",
+            "connectorType": "wireless",
+            "direction": "bidirectional",
+            "inheritsSignal": false,
+            "section": "Network",
+            "templatePortId": "06e05513"
+          },
+          {
+            "id": "p1796217643636-0-31",
+            "label": "Wi-Fi/ Bluetooth",
+            "signalType": "rf",
+            "connectorType": "wireless",
+            "direction": "bidirectional",
+            "inheritsSignal": false,
+            "section": "Network",
+            "templatePortId": "8e41eb7d"
+          }
+        ],
+        "baseLabel": "Codec Pro G2",
+        "model": "Codec Pro G2",
+        "templateId": "3a6f1e78-95f9-4c8e-bb4e-4752029eb7bf",
+        "templateVersion": 3,
+        "manufacturer": "Cisco",
+        "modelNumber": "CS-CPRO-K9",
+        "referenceUrl": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/room-kit-pro-g2-ds.html",
+        "category": "Codecs",
+        "powerDrawW": 270,
+        "voltage": "100/ 240 VAC, 50/60 Hz",
+        "poeBudgetW": 120,
+        "searchTerms": [
+          "cisco",
+          "codec",
+          "codec pro",
+          "cs-cpro-k9"
+        ],
+        "heightMm": 66,
+        "widthMm": 434,
+        "depthMm": 252,
+        "weightKg": 2.8,
+        "auxiliaryData": [
+          {
+            "text": "{{deviceType}}",
+            "position": "header"
+          }
+        ]
+      },
+      "measured": {
+        "width": 144,
+        "height": 624
+      },
+      "dragging": false
+    },
+    {
+      "id": "device-86",
+      "type": "device",
+      "position": {
+        "x": 528,
+        "y": 1216
+      },
+      "data": {
+        "label": "Room Vision PTZ",
+        "deviceType": "ptz-camera",
+        "ports": [
+          {
+            "id": "p1796217665890-1-0",
+            "label": "PoE+",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "Network",
+            "templatePortId": "e863aecf"
+          },
+          {
+            "id": "p1796217665890-1-1",
+            "label": "HDMI",
+            "signalType": "hdmi",
+            "direction": "output",
+            "connectorType": "hdmi",
+            "section": "HDMI",
+            "templatePortId": "a7295a63"
+          }
+        ],
+        "baseLabel": "Room Vision PTZ",
+        "model": "Room Vision PTZ",
+        "templateId": "23c49de5-e92e-4fb2-88b6-fee2f1b323bd",
+        "templateVersion": 2,
+        "manufacturer": "Cisco",
+        "modelNumber": "CS-CAM-RVPTZ",
+        "referenceUrl": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/conferencing-cameras/room-vision-ptz-ds.html#Orderinginformation",
+        "category": "Sources",
+        "voltage": "120",
+        "poeDrawW": 12,
+        "searchTerms": [
+          "Cisco",
+          "PTZ",
+          "cs-cam-rvptz"
+        ],
+        "heightMm": 196,
+        "widthMm": 165,
+        "depthMm": 176,
+        "weightKg": 2.36,
+        "auxiliaryData": [
+          {
+            "text": "{{deviceType}}",
+            "position": "header"
+          }
+        ]
+      },
+      "measured": {
+        "width": 144,
+        "height": 112
+      },
+      "dragging": false
+    },
+    {
+      "id": "device-87",
+      "type": "device",
+      "position": {
+        "x": 528,
+        "y": 1008
+      },
+      "data": {
+        "label": "Cisco Quad Camera",
+        "deviceType": "camera",
+        "ports": [
+          {
+            "id": "p1796217708399-2-0",
+            "label": "SUB OUT",
+            "signalType": "composite",
+            "direction": "output",
+            "connectorType": "rca",
+            "templatePortId": "b47f3e6e"
+          },
+          {
+            "id": "p1796217708399-2-1",
+            "label": "OUT 2",
+            "signalType": "hdmi",
+            "direction": "output",
+            "connectorType": "hdmi",
+            "templatePortId": "e8f55d2f"
+          },
+          {
+            "id": "p1796217708399-2-2",
+            "label": "OUT 1",
+            "signalType": "hdmi",
+            "direction": "output",
+            "connectorType": "hdmi",
+            "templatePortId": "1e924011"
+          },
+          {
+            "id": "p1796217708399-2-3",
+            "label": "CONTROL 1",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "templatePortId": "8182635d"
+          },
+          {
+            "id": "p1796217708399-2-4",
+            "label": "LINE IN",
+            "signalType": "analog-audio",
+            "direction": "input",
+            "connectorType": "trs-eighth",
+            "templatePortId": "4546f6e9"
+          },
+          {
+            "id": "p1796217708399-2-5",
+            "label": "AC IN",
+            "signalType": "power",
+            "direction": "input",
+            "connectorType": "barrel",
+            "templatePortId": "bc830eac"
+          }
+        ],
+        "baseLabel": "Cisco Quad Camera",
+        "model": "Cisco Quad Camera",
+        "shortName": "CS-QUADCAM",
+        "templateId": "c714e352-d3a6-4087-81d3-259aecfe3318",
+        "templateVersion": 1,
+        "manufacturer": "Cisco",
+        "modelNumber": "CS-QUADCAM",
+        "referenceUrl": "https://www.webex.com/us/en/devices/cameras/cisco-quad-camera.html",
+        "category": "Sources",
+        "powerDrawW": 70,
+        "voltage": "120",
+        "searchTerms": [
+          "Cisco",
+          "Quad"
+        ],
+        "heightMm": 120,
+        "widthMm": 950,
+        "depthMm": 102,
+        "weightKg": 4.8,
+        "auxiliaryData": [
+          {
+            "text": "{{deviceType}}",
+            "position": "header"
+          }
+        ]
+      },
+      "measured": {
+        "width": 144,
+        "height": 112
+      },
+      "dragging": false
+    },
+    {
+      "id": "device-88",
+      "type": "device",
+      "position": {
+        "x": 1536,
+        "y": 1344
+      },
+      "data": {
+        "label": "Cisco CS-T10-TS Room Table Navigator",
+        "deviceType": "touch-screen",
+        "ports": [
+          {
+            "id": "p1796217750446-3-0",
+            "label": "USB",
+            "signalType": "usb",
+            "direction": "bidirectional",
+            "connectorType": "usb-micro",
+            "section": "Service",
+            "templatePortId": "tpl-1"
+          },
+          {
+            "id": "p1796217750446-3-1",
+            "label": "LAN",
+            "signalType": "ethernet",
+            "direction": "bidirectional",
+            "connectorType": "rj45",
+            "section": "Network",
+            "templatePortId": "tpl-0"
+          }
+        ],
+        "baseLabel": "Cisco CS-T10-TS Room Table Navigator",
+        "model": "Cisco CS-T10-TS Room Table Navigator",
+        "templateId": "dfb48130-56f5-4522-86b3-1e89cdb0bf0c",
+        "templateVersion": 2,
+        "manufacturer": "Cisco",
+        "modelNumber": "CS-T10-TS",
+        "referenceUrl": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/datasheet-c78-744227.pdf",
+        "category": "Control",
+        "poeDrawW": 8,
+        "searchTerms": [
+          "cisco",
+          "cs-t10-ts",
+          "touch",
+          "screen"
+        ],
+        "heightMm": 71,
+        "widthMm": 242,
+        "depthMm": 163,
+        "weightKg": 0.63,
+        "auxiliaryData": [
+          {
+            "text": "{{deviceType}}",
+            "position": "header"
+          }
+        ]
+      },
+      "measured": {
+        "width": 144,
+        "height": 112
+      },
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-88",
+      "source": "device-86",
+      "target": "device-85",
+      "sourceHandle": "p1796217665890-1-1",
+      "targetHandle": "p1796217643636-0-2",
+      "data": {
+        "signalType": "hdmi",
+        "cableId": "H001"
+      },
+      "style": {
+        "stroke": "var(--color-hdmi)",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "edge-89",
+      "source": "device-87",
+      "target": "device-85",
+      "sourceHandle": "p1796217708399-2-2",
+      "targetHandle": "p1796217643636-0-1",
+      "data": {
+        "signalType": "hdmi",
+        "cableId": "H002"
+      },
+      "style": {
+        "stroke": "var(--color-hdmi)",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "edge-90",
+      "source": "device-88",
+      "target": "device-85",
+      "sourceHandle": "p1796217750446-3-1-in",
+      "targetHandle": "p1796217643636-0-26-out",
+      "data": {
+        "signalType": "ethernet",
+        "cableId": "E001"
+      },
+      "style": {
+        "stroke": "var(--color-ethernet)",
+        "strokeWidth": 2
+      }
+    }
+  ],
+  "printPaperId": "arch-d",
+  "printOrientation": "landscape",
+  "printScale": 1,
+  "titleBlock": {
+    "showName": "",
+    "venue": "",
+    "designer": "",
+    "engineer": "",
+    "date": "",
+    "drawingTitle": "",
+    "company": "",
+    "revision": "",
+    "logo": "",
+    "customFields": []
+  },
+  "titleBlockLayout": {
+    "columns": [
+      0.35,
+      0.65
+    ],
+    "rows": [
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666
+    ],
+    "widthIn": 3,
+    "heightIn": 1,
+    "cells": [
+      {
+        "id": "cell-1",
+        "row": 0,
+        "col": 0,
+        "rowSpan": 1,
+        "colSpan": 2,
+        "content": {
+          "type": "field",
+          "field": "showName"
+        },
+        "fontSize": 9,
+        "fontWeight": "bold",
+        "fontFamily": "sans-serif",
+        "align": "center",
+        "color": "#1e293b"
+      },
+      {
+        "id": "cell-2",
+        "row": 1,
+        "col": 0,
+        "rowSpan": 1,
+        "colSpan": 2,
+        "content": {
+          "type": "field",
+          "field": "venue"
+        },
+        "fontSize": 7.5,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "center",
+        "color": "#475569"
+      },
+      {
+        "id": "cell-3",
+        "row": 2,
+        "col": 0,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "static",
+          "text": "Designer:"
+        },
+        "fontSize": 7,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#000000"
+      },
+      {
+        "id": "cell-4",
+        "row": 2,
+        "col": 1,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "field",
+          "field": "designer"
+        },
+        "fontSize": 7,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#1e293b"
+      },
+      {
+        "id": "cell-5",
+        "row": 3,
+        "col": 0,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "static",
+          "text": "Engineer:"
+        },
+        "fontSize": 7,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#000000"
+      },
+      {
+        "id": "cell-6",
+        "row": 3,
+        "col": 1,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "field",
+          "field": "engineer"
+        },
+        "fontSize": 7,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#1e293b"
+      },
+      {
+        "id": "cell-7",
+        "row": 4,
+        "col": 0,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "static",
+          "text": "Date:"
+        },
+        "fontSize": 7,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#000000"
+      },
+      {
+        "id": "cell-8",
+        "row": 4,
+        "col": 1,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "field",
+          "field": "date"
+        },
+        "fontSize": 7,
+        "fontWeight": "normal",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#1e293b"
+      },
+      {
+        "id": "cell-9",
+        "row": 5,
+        "col": 0,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "field",
+          "field": "drawingTitle"
+        },
+        "fontSize": 7,
+        "fontWeight": "bold",
+        "fontFamily": "sans-serif",
+        "align": "left",
+        "color": "#1e293b"
+      },
+      {
+        "id": "cell-10",
+        "row": 5,
+        "col": 1,
+        "rowSpan": 1,
+        "colSpan": 1,
+        "content": {
+          "type": "pageNumber"
+        },
+        "fontSize": 7,
+        "fontWeight": "bold",
+        "fontFamily": "sans-serif",
+        "align": "center",
+        "color": "#475569"
+      }
+    ]
+  }
+}
