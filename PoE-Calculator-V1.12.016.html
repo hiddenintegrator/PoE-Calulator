@@ -131,6 +131,10 @@
   .reset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:.76rem;cursor:pointer;color:var(--navy)} .reset:hover{background:#eaf7fd}
   .port.ext,.port.f.ext,.port.np.f.ext{background:#d6f3df;border-color:#1a9d55}
   .chip.ext{border-color:#1a9d55}
+  .pwrbub{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+  .pwrbub button{border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:999px;padding:1px 7px;font:inherit;font-size:.62rem;font-weight:700;line-height:1.35;cursor:pointer}
+  .pwrbub button.a{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pwrbub button.a.psu{background:#1a9d55;border-color:#1a9d55}
   .legend{display:inline-flex;align-items:center;gap:5px;margin-left:6px;white-space:nowrap} .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:#d6f3df;border:1.5px solid #1a9d55}
   .addbtn{margin-top:12px;display:block}
   .port.over{background:#d9f1fb !important}
@@ -210,6 +214,9 @@
   :where(html[data-theme=dark]) .dragbox::before{filter:invert(1)}
   :where(html[data-theme=dark]) .dragbox:hover{background:#17506d}
   :where(html[data-theme=dark]) .dragbox.sel,:where(html[data-theme=dark]) .chip.sel{background:#4d3f0e;border-color:#e0a800;box-shadow:0 0 0 2px #8a6d10}
+  :where(html[data-theme=dark]) .pwrbub button{background:var(--card2);color:var(--txt);border-color:#3b4d62}
+  :where(html[data-theme=dark]) .pwrbub button.a{background:var(--blue);border-color:var(--blue);color:#fff}
+  :where(html[data-theme=dark]) .pwrbub button.a.psu{background:#1a9d55;border-color:#1a9d55;color:#fff}
   :where(html[data-theme=dark]) .stepper button:hover:not(:disabled),:where(html[data-theme=dark]) .reset:hover{background:var(--pale)}
   :where(html[data-theme=dark]) .bar .track{background:#2a3a4c}
   :where(html[data-theme=dark]) .port{background:var(--card2);border-color:#3b4d62}
@@ -859,7 +866,9 @@ function chipHtml(it, key, deletable){
   const up=!!it.uplink;
   const w = up ? (it.localPort ? 'Switch '+((it.swIdx||0)+1)+' · port '+it.localPort : 'Link to switch') : it.poe ? fmt(need(it))+' W' : 'ext. power';
   const canDel = deletable && !up && !it.fixed;   // standard bundle components cannot be deleted
-  return `<div class="chip ${up?'up':''} ${(!up&&it.extPower)?'ext':''} ${state.sel===key?'sel':''} ${canDel?'del':''}" draggable="true" data-key="${key}" title="Drag to another port, or click to select and then click a port">${canDel?`<button class="cx" data-del="${key}" title="Delete this item from the configuration">✕</button>`:''}<b>${up?'→ Switch '+((it.swIdx||0)+1):(it.base||it.name)}</b><span>${w}</span></div>`;
+  const poeOn = state.psu.vptz!=='psu';
+  const pwr = (it.id==='vptz' && !up) ? `<div class="pwrbub"><button type="button" draggable="false" data-vptz="poe" class="${poeOn?'a':''}" title="PoE powered">PoE powered</button><button type="button" draggable="false" data-vptz="psu" class="${poeOn?'':'a psu'}" title="PSU supported">PSU supported</button></div>` : '';
+  return `<div class="chip ${up?'up':''} ${(!up&&it.extPower)?'ext':''} ${state.sel===key?'sel':''} ${canDel?'del':''}" draggable="true" data-key="${key}" title="Drag to another port, or click to select and then click a port">${canDel?`<button class="cx" data-del="${key}" title="Delete this item from the configuration">✕</button>`:''}<b>${up?'→ Switch '+((it.swIdx||0)+1):(it.base||it.name)}</b><span>${w}</span>${pwr}</div>`;
 }
 function localChipHtml(it){
   const f=it.far;
@@ -1104,7 +1113,7 @@ function moveItem(key, loc, sw, idx){
 (function(){
   const R=$('result');
   const clearOver=()=>R.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
-  R.addEventListener('dragstart',e=>{ const c=e.target.closest('.chip'); if(!c) return; dragKey=c.dataset.key; e.dataTransfer.setData('text/plain',dragKey); e.dataTransfer.effectAllowed='move'; setTimeout(()=>c.classList.add('drag'),0); });
+  R.addEventListener('dragstart',e=>{ if(e.target.closest('[data-vptz]')){ e.preventDefault(); return; } const c=e.target.closest('.chip'); if(!c) return; dragKey=c.dataset.key; e.dataTransfer.setData('text/plain',dragKey); e.dataTransfer.effectAllowed='move'; setTimeout(()=>c.classList.add('drag'),0); });
   R.addEventListener('dragend',()=>{ dragKey=null; clearOver(); R.querySelectorAll('.drag').forEach(x=>x.classList.remove('drag')); });
   R.addEventListener('dragover',e=>{ const z=e.target.closest('[data-loc]'); if(z&&dragKey){ e.preventDefault(); if(!z.classList.contains('over')){ clearOver(); z.classList.add('over'); } } });
   R.addEventListener('drop',e=>{ const z=e.target.closest('[data-loc]'); if(z&&dragKey){ e.preventDefault(); const k=dragKey; dragKey=null; clearOver(); dropOn(k,z.dataset.loc,z.dataset.sw,z.dataset.idx); } });
@@ -1117,6 +1126,8 @@ function moveItem(key, loc, sw, idx){
     A.querySelectorAll('.dragbox').forEach(x=>x.classList.toggle('sel', 'acc:'+x.dataset.drag===state.sel));
     renderResult(); });
   R.addEventListener('click',e=>{
+    const pwr=e.target.closest('[data-vptz]');
+    if(pwr){ state.psu.vptz=pwr.dataset.vptz; renderAcc(); renderResult(); return; }
     const un=e.target.closest('[data-unplug]');
     if(un){ moveItem(un.dataset.unplug,'tray'); return; }
     const dl=e.target.closest('[data-del]');
