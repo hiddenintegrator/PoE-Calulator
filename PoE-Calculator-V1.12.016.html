@@ -39,6 +39,7 @@
   .dev.sel{border-color:var(--blue);background:#eaf7fd;box-shadow:0 0 0 3px rgba(4,159,217,.15)}
   /* step 1: every sub-section in its own light-blue bubble */
   .bubble{background:#e3f3fb;border:1px solid #bfe1f2;border-radius:14px;padding:4px 14px 14px;margin-bottom:12px}
+  #optCard{margin-top:16px;margin-bottom:0}
   .bubble .grp{margin:10px 0 8px;color:var(--blue-d)}
   .nameinp{display:block;width:100%;max-width:460px;font:inherit;font-size:.92rem;padding:8px 11px;border:1px solid #cfe6f3;border-radius:8px;background:#fff;color:var(--txt)}
   .nameinp:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
@@ -281,36 +282,35 @@
     <section class="card" id="accCard">
       <h2 class="step-h"><span class="num off" id="accNum">2</span>Choose the accessories to connect</h2>
       <div id="accList" class="empty">Select a video device first.</div>
-    </section>
-
-    <section class="card" id="optCard">
-      <h2 class="step-h"><span class="num off" id="optNum">3</span>add Switches and PoE Budget</h2>
-      <div class="opt">
-        <label>Planning basis&nbsp;
-          <select id="mode">
-            <option value="class">PoE class budget (what switches / codecs reserve) – recommended</option>
-            <option value="actual">Max. actual draw (optimistic)</option>
-          </select>
-        </label>
-        <label>Number of switches&nbsp;
-          <select id="swCount">
-            <option value="auto">Auto</option>
-            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-          </select>
-        </label>
-        <label>Switch model&nbsp;
-          <select id="swSel">
-            <option value="auto">Auto – recommend if needed</option>
-            <option value="none">None – onboard PoE only</option>
-          </select>
-        </label>
+      <div class="bubble" id="optCard">
+        <div class="grp">add Switches and PoE Budget</div>
+        <div class="opt">
+          <label>Planning basis&nbsp;
+            <select id="mode">
+              <option value="class">PoE class budget (what switches / codecs reserve) – recommended</option>
+              <option value="actual">Max. actual draw (optimistic)</option>
+            </select>
+          </label>
+          <label>Number of switches&nbsp;
+            <select id="swCount">
+              <option value="auto">Auto</option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            </select>
+          </label>
+          <label>Switch model&nbsp;
+            <select id="swSel">
+              <option value="auto">Auto – recommend if needed</option>
+              <option value="none">None – onboard PoE only</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">Catalyst switches allocate the full class budget per connected accessory, regardless of actual use – so “class budget” is the safe basis for sizing.</p>
       </div>
-      <p class="hint">Catalyst switches allocate the full class budget per connected accessory, regardless of actual use – so “class budget” is the safe basis for sizing.</p>
     </section>
 
     <section class="card" id="sumCard">
-      <h2 class="step-h"><span class="num">4</span>Summary | create a document</h2>
+      <h2 class="step-h"><span class="num">3</span>Summary | create a document</h2>
       <div class="opt">
         <button class="printbtn gb1" id="printBtn" disabled>PDF</button>
         <button class="printbtn gb2" id="mdBtn" disabled>Text only</button>
@@ -790,7 +790,7 @@ function selectDevice(id){
   for(const a of ACCESSORIES) if(state.dev.acc.includes(a.id) && a.def) state.qty[a.id]=a.def;
   // Room Kit EQX: the Catalyst C1200-8FP-2G-OPT is added automatically (the user can still change the model or the switch count)
   if(DEVICE_AUTO_SWITCH[state.dev.id]){ state.nSw=1; state.swModel=[DEVICE_AUTO_SWITCH[state.dev.id]]; $('swCount').value='1'; }
-  $('accNum').classList.remove('off'); $('optNum').classList.remove('off'); $('printBtn').disabled=false; $('mdBtn').disabled=false; $('wordBtn').disabled=false;
+  $('accNum').classList.remove('off'); $('printBtn').disabled=false; $('mdBtn').disabled=false; $('wordBtn').disabled=false;
   renderDevices(); renderAcc(); renderResult();
   setDevFold(true);
 }
