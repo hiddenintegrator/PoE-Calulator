@@ -478,6 +478,7 @@ SWITCHES.sort((a,b)=> a.budget-b.budget || a.ports-b.ports);
 const state = { fold:{}, devFolded:false, dev:null, qty:{}, psu:{}, mode:'class', swSel:'auto', nSw:'auto', swModel:[], swParent:[], custom:[], customId:0, manual:false, layout:null, sel:null };
 const accById = Object.fromEntries(ACCESSORIES.map(a=>[a.id,a]));
 const accIds = d => ACCESSORIES.map(a=>a.id).filter(id=>d.acc.includes(id));   // order as shown in step 2
+const perCameraPower = id => id==='vptz' || id==='ptz4k';
 const fmt = n => (Math.round(n*10)/10).toString().replace(/\.0$/,'');
 
 function buildItems(dev){
@@ -485,7 +486,7 @@ function buildItems(dev){
   for(const id of accIds(dev)){
     const a=accById[id], q=state.qty[id]||0;
     for(let i=0;i<q;i++){
-      const onPoe = a.poe==='required' || (a.poe==='optional' && state.psu[id==='vptz'?id+'#'+i:id]!=='psu');
+      const onPoe = a.poe==='required' || (a.poe==='optional' && state.psu[perCameraPower(id)?id+'#'+i:id]!=='psu');
       items.push({ key:id+'#'+i, id, name:a.name+(q>1?' #'+(i+1):''), base:a.name, poe:onPoe, reserve:onPoe?a.reserve:0, actual:onPoe?a.actual:0,
                    isNav:(id==='navt'||id==='navw'), extPower:!onPoe, clsText:onPoe?a.cls:(a.poe==='none'?a.cls:'own PSU / injector ('+a.cls+' if PoE)') });
     }
@@ -811,7 +812,7 @@ function renderAcc(){
     const poeTxt = a.poe==='required' ? `PoE · ${a.cls} · reserves ${fmt(a.reserve)} W · up to ${fmt(a.actual)} W`
                  : a.poe==='optional' ? `PoE optional · ${a.cls} · reserves ${fmt(a.reserve)} W · up to ${fmt(a.actual)} W`
                  : `No PoE · ${a.cls}`;
-    const seg = (a.poe==='optional' && id!=='vptz' && q>0) ? `<div class="seg" data-psu="${id}">
+    const seg = (a.poe==='optional' && !perCameraPower(id) && q>0) ? `<div class="seg" data-psu="${id}">
         <button class="${state.psu[id]!=='psu'?'a':''}" data-v="poe">Powered by PoE</button>
         <button class="${state.psu[id]==='psu'?'a':''}" data-v="psu">Own PSU / injector</button></div>` : '';
     html+=`<div class="acc ${q?'on':''}">
@@ -867,7 +868,7 @@ function chipHtml(it, key, deletable){
   const w = up ? (it.localPort ? 'Switch '+((it.swIdx||0)+1)+' · port '+it.localPort : 'Link to switch') : it.poe ? fmt(need(it))+' W' : 'ext. power';
   const canDel = deletable && !up && !it.fixed;   // standard bundle components cannot be deleted
   const poeOn = state.psu[key]!=='psu';
-  const pwr = (it.id==='vptz' && !up) ? `<div class="pwrbub"><button type="button" draggable="false" data-vptz="poe" data-pkey="${key}" class="${poeOn?'a':''}" title="PoE powered">PoE</button><button type="button" draggable="false" data-vptz="psu" data-pkey="${key}" class="${poeOn?'':'a psu'}" title="PSU supported">PSU</button></div>` : '';
+  const pwr = (perCameraPower(it.id) && !up) ? `<div class="pwrbub"><button type="button" draggable="false" data-vptz="poe" data-pkey="${key}" class="${poeOn?'a':''}" title="PoE powered">PoE</button><button type="button" draggable="false" data-vptz="psu" data-pkey="${key}" class="${poeOn?'':'a psu'}" title="PSU supported">PSU</button></div>` : '';
   return `<div class="chip ${up?'up':''} ${(!up&&it.extPower)?'ext':''} ${state.sel===key?'sel':''} ${canDel?'del':''}" draggable="true" data-key="${key}" title="Drag to another port, or click to select and then click a port">${canDel?`<button class="cx" data-del="${key}" title="Delete this item from the configuration">✕</button>`:''}<b>${up?'→ Switch '+((it.swIdx||0)+1):(it.base||it.name)}</b><span>${w}</span>${pwr}</div>`;
 }
 function localChipHtml(it){
